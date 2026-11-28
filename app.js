@@ -122,6 +122,7 @@ form?.addEventListener("submit", async (event) => {
     phone: String(data.phone || "").trim(),
     email: String(data.email || "").trim() || null,
     notes: String(data.notes || "").trim() || null,
+    language: currentLanguage,
     status: "pending"
   };
 
