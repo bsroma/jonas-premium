@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   SUPABASE_URL,
@@ -309,8 +308,18 @@ function renderReservations() {
 
     const managed = isReservationManaged(reservation);
 
+    const reservationLanguage = ["es", "en", "fr"].includes(reservation.language)
+      ? reservation.language
+      : "es";
+
+    const whatsappMessages = {
+      es: `Hola ${reservation.customer_name || ""}, hemos recibido tu solicitud de servicio con JONAS PREMIUM. En breve nos pondremos en contacto contigo.`,
+      en: `Hello ${reservation.customer_name || ""}, we have received your service request with JONAS PREMIUM. We will be in touch with you shortly.`,
+      fr: `Bonjour ${reservation.customer_name || ""}, nous avons bien reçu votre demande de service auprès de JONAS PREMIUM. Nous vous contacterons prochainement.`
+    };
+
     const whatsappMessage = encodeURIComponent(
-      `Hola ${reservation.customer_name || ""}, hemos recibido tu solicitud de servicio con JONAS PREMIUM. En breve nos pondremos en contacto contigo.`
+      whatsappMessages[reservationLanguage]
     );
 
     const whatsappUrl = phone
@@ -839,47 +848,106 @@ async function openQuoteMessage(quoteId, channel) {
     return;
   }
 
-  const subject = "Presupuesto JONAS PREMIUM";
+  const language = ["es", "en", "fr"].includes(reservation.language)
+    ? reservation.language
+    : "es";
+
+  const locales = {
+    es: "es-ES",
+    en: "en-GB",
+    fr: "fr-FR"
+  };
+
+  const translations = {
+    es: {
+      subject: "Presupuesto JONAS PREMIUM",
+      greeting: `Hola ${reservation.customer_name || ""},`,
+      thanks: "Gracias por contactar con JONAS PREMIUM.",
+      route: "Trayecto",
+      date: "Fecha",
+      time: "Hora",
+      quote: "Presupuesto",
+      conditions: "Condiciones",
+      validUntil: "Presupuesto válido hasta",
+      closing: "Si estás conforme o necesitas alguna aclaración, puedes responder a este mensaje.",
+      brand: "Transporte ejecutivo",
+      prompt: "Puedes revisar y modificar el mensaje antes de abrirlo:"
+    },
+    en: {
+      subject: "JONAS PREMIUM quotation",
+      greeting: `Hello ${reservation.customer_name || ""},`,
+      thanks: "Thank you for contacting JONAS PREMIUM.",
+      route: "Journey",
+      date: "Date",
+      time: "Time",
+      quote: "Quotation",
+      conditions: "Conditions",
+      validUntil: "Quotation valid until",
+      closing: "If you are happy with this quotation or need any further information, please reply to this message.",
+      brand: "Executive transport",
+      prompt: "You can review and edit the message before opening it:"
+    },
+    fr: {
+      subject: "Devis JONAS PREMIUM",
+      greeting: `Bonjour ${reservation.customer_name || ""},`,
+      thanks: "Merci d'avoir contacté JONAS PREMIUM.",
+      route: "Trajet",
+      date: "Date",
+      time: "Heure",
+      quote: "Devis",
+      conditions: "Conditions",
+      validUntil: "Devis valable jusqu'au",
+      closing: "Si ce devis vous convient ou si vous souhaitez obtenir des précisions, vous pouvez répondre à ce message.",
+      brand: "Transport exécutif",
+      prompt: "Vous pouvez vérifier et modifier le message avant de l'ouvrir :"
+    }
+  };
+
+  const text = translations[language];
+
+  const formattedTotal = new Intl.NumberFormat(locales[language], {
+    style: "currency",
+    currency: quote.currency || "EUR"
+  }).format(Number(quote.total || 0));
 
   const lines = [
-    `Hola ${reservation.customer_name || ""},`,
+    text.greeting,
     "",
-    "Gracias por contactar con JONAS PREMIUM.",
+    text.thanks,
     "",
-    `Trayecto: ${reservation.origin || "—"} → ${reservation.destination || "—"}`,
-    `Fecha: ${reservation.travel_date || "—"}`,
-    `Hora: ${reservation.travel_time || "—"}`,
+    `${text.route}: ${reservation.origin || "—"} → ${reservation.destination || "—"}`,
+    `${text.date}: ${reservation.travel_date || "—"}`,
+    `${text.time}: ${reservation.travel_time || "—"}`,
     "",
-    `Presupuesto: ${money(quote.total, quote.currency || "EUR")}`
+    `${text.quote}: ${formattedTotal}`
   ];
 
   if (quote.conditions) {
-    lines.push("", `Condiciones: ${quote.conditions}`);
+    lines.push("", `${text.conditions}: ${quote.conditions}`);
   }
 
   if (quote.valid_until) {
     lines.push(
       "",
-      `Presupuesto válido hasta: ${new Date(quote.valid_until).toLocaleDateString("es-ES")}`
+      `${text.validUntil}: ${new Date(quote.valid_until).toLocaleDateString(locales[language])}`
     );
   }
 
   lines.push(
     "",
-    "Si estás conforme o necesitas alguna aclaración, puedes responder a este mensaje.",
+    text.closing,
     "",
     "JONAS PREMIUM",
-    "Transporte ejecutivo"
+    text.brand
   );
 
   const defaultMessage = lines.join("\n");
 
-  const body = prompt(
-    "Puedes revisar y modificar el mensaje antes de abrirlo:",
-    defaultMessage
-  );
+  const body = prompt(text.prompt, defaultMessage);
 
   if (body === null) return;
+
+  const subject = text.subject;
 
   let url = "";
   let recipient = "";
