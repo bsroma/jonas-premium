@@ -57,7 +57,6 @@ function initializeOneSignalForAdmin(userId) {
         }
 
         await OneSignal.login(userId);
-
         resolve(OneSignal);
 
       } catch (error) {
@@ -157,7 +156,6 @@ $("#login-form")?.addEventListener("submit", async (event) => {
 $("#logout")?.addEventListener("click", async () => {
   if (!sb) return;
 
-  // Desvincular la identidad de OneSignal
   if (oneSignalInitialized) {
     try {
       await new Promise((resolve, reject) => {
@@ -223,7 +221,7 @@ async function initialize() {
     return;
   }
 
-    loginPanel?.classList.add("hidden");
+  loginPanel?.classList.add("hidden");
   dashboard?.classList.remove("hidden");
 
   // Activar OneSignal únicamente para el administrador autorizado
@@ -249,6 +247,7 @@ async function loadAll() {
     loadQuotes()
   ]);
 
+  renderReservations();
   updateStats();
 
   showMessage($("#admin-msg"), "Información actualizada.");
@@ -276,6 +275,18 @@ async function loadReservations() {
   updateStats();
 }
 
+// Determinar si una solicitud ya está gestionada
+function isReservationManaged(reservation) {
+  const isCompleted = reservation.status === "completed";
+
+  const hasSavedQuote = quotes.some(
+    (quote) =>
+      String(quote.reservation_id) === String(reservation.id)
+  );
+
+  return isCompleted || hasSavedQuote;
+}
+
 function renderReservations() {
   const container = $("#reservations");
   if (!container) return;
@@ -296,6 +307,8 @@ function renderReservations() {
     const id = esc(reservation.id);
     const phone = digits(reservation.phone) || digits(WHATSAPP_NUMBER);
 
+    const managed = isReservationManaged(reservation);
+
     const whatsappMessage = encodeURIComponent(
       `Hola ${reservation.customer_name || ""}, hemos recibido tu solicitud de servicio con JONAS PREMIUM. En breve nos pondremos en contacto contigo.`
     );
@@ -304,23 +317,44 @@ function renderReservations() {
       ? `https://wa.me/${phone}?text=${whatsappMessage}`
       : "";
 
+    const statusLabels = {
+      pending: "Pendiente",
+      confirmed: "Confirmada",
+      completed: "Completada",
+      cancelled: "Cancelada"
+    };
+
     return `
-  <article class="reservation">
-    <div class="reservation-header">
-      <div>
-        <span class="reservation-label">SOLICITUD DE SERVICIO</span>
-        <h3>${esc(reservation.customer_name || "Cliente")}</h3>
+  <details
+    class="reservation"
+    data-reservation-card="${id}"
+    ${managed ? "" : "open"}
+  >
+
+    <summary style="display:block;list-style:none;cursor:pointer;">
+
+      <div class="reservation-header">
+        <div>
+          <span class="reservation-label">SOLICITUD DE SERVICIO</span>
+          <h3>${esc(reservation.customer_name || "Cliente")}</h3>
+
+          <p style="margin:5px 0 0;font-size:0.9em;">
+            ${esc(reservation.origin || "No indicado")}
+            →
+            ${esc(reservation.destination || "No indicado")}
+          </p>
+
+          <small style="display:block;margin-top:5px;opacity:0.75;">
+            ${managed ? "Solicitud gestionada · Pulsa para consultar" : "Pulsa para ver los detalles"}
+          </small>
+        </div>
+
+        <span class="status-pill status-${esc(reservation.status || "pending")}">
+          ${esc(statusLabels[reservation.status] || reservation.status || "Pendiente")}
+        </span>
       </div>
 
-      <span class="status-pill status-${esc(reservation.status || "pending")}">
-        ${esc({
-          pending: "Pendiente",
-          confirmed: "Confirmada",
-          completed: "Completada",
-          cancelled: "Cancelada"
-        }[reservation.status] || reservation.status || "Pendiente")}
-      </span>
-    </div>
+    </summary>
 
     <div class="reservation-route">
       <div class="route-point">
@@ -420,7 +454,8 @@ function renderReservations() {
         <p class="notice quote-message" data-quote-msg="${id}" role="status"></p>
       </form>
     </div>
-  </article>
+
+  </details>
 `;
   }).join("");
 
@@ -536,6 +571,7 @@ async function handleManualQuote(event) {
     );
 
     await loadQuotes();
+    renderReservations();
     updateStats();
 
   } catch (error) {
@@ -622,6 +658,8 @@ async function loadQuotes() {
   if (!quotes.length) {
     container.innerHTML =
       '<div class="empty">Todavía no hay presupuestos preparados.</div>';
+
+    renderReservations();
     return;
   }
 
@@ -733,6 +771,9 @@ async function loadQuotes() {
   </article>
 `;
   }).join("");
+
+  // Actualizar las tarjetas de solicitudes con los presupuestos cargados
+  renderReservations();
 
   container.querySelectorAll("[data-quote-status]").forEach((select) => {
     select.addEventListener("change", async () => {
