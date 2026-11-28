@@ -33,6 +33,40 @@ let sb = null;
 let reservations = [];
 let quotes = [];
 
+// ONESIGNAL PUSH NOTIFICATIONS
+const ONESIGNAL_APP_ID = "b3e5eff5-19cf-40d7-b54a-a561253a2941";
+
+let oneSignalInitialized = false;
+
+function initializeOneSignalForAdmin(userId) {
+  return new Promise((resolve, reject) => {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+    window.OneSignalDeferred.push(async (OneSignal) => {
+      try {
+        if (!oneSignalInitialized) {
+          await OneSignal.init({
+            appId: ONESIGNAL_APP_ID,
+            serviceWorkerPath: "/jonas-premium/OneSignalSDKWorker.js",
+            serviceWorkerParam: {
+              scope: "/jonas-premium/"
+            }
+          });
+
+          oneSignalInitialized = true;
+        }
+
+        await OneSignal.login(userId);
+
+        resolve(OneSignal);
+
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+}
+
 const ready = Boolean(
   SUPABASE_URL &&
   SUPABASE_ANON_KEY &&
