@@ -157,6 +157,24 @@ $("#login-form")?.addEventListener("submit", async (event) => {
 $("#logout")?.addEventListener("click", async () => {
   if (!sb) return;
 
+  // Desvincular la identidad de OneSignal
+  if (oneSignalInitialized) {
+    try {
+      await new Promise((resolve, reject) => {
+        window.OneSignalDeferred.push(async (OneSignal) => {
+          try {
+            await OneSignal.logout();
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        });
+      });
+    } catch (error) {
+      console.warn("No se pudo cerrar la sesión de OneSignal:", error);
+    }
+  }
+
   await sb.auth.signOut();
   location.reload();
 });
