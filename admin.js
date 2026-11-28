@@ -1,3 +1,4 @@
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   SUPABASE_URL,
@@ -31,6 +32,8 @@ const loginMessage = $("#login-msg");
 let sb = null;
 let reservations = [];
 let quotes = [];
+let reservationsChannel = null;
+let realtimeReloadTimer = null;
 
 // ONESIGNAL PUSH NOTIFICATIONS
 const ONESIGNAL_APP_ID = "b3e5eff5-19cf-40d7-b54a-a561253a2941";
@@ -172,11 +175,12 @@ $("#logout")?.addEventListener("click", async () => {
     }
   }
 
+  await stopReservationsRealtime();
   await sb.auth.signOut();
   location.reload();
 });
 
-// REFRESH
+// REFRESH MANUAL
 $("#refresh-all")?.addEventListener("click", async () => {
   await loadAll();
 });
@@ -235,6 +239,9 @@ async function initialize() {
   }
 
   await loadAll();
+
+  // Activar actualización automática después de comprobar el acceso
+  await startReservationsRealtime();
 }
 
 // LOAD ALL DATA
@@ -250,6 +257,73 @@ async function loadAll() {
   updateStats();
 
   showMessage($("#admin-msg"), "Información actualizada.");
+}
+
+// SUPABASE REALTIME: NUEVAS SOLICITUDES
+async function startReservationsRealtime() {
+  if (!sb) return;
+
+  // Evitar suscripciones duplicadas
+  if (reservationsChannel) {
+    await sb.removeChannel(reservationsChannel);
+    reservationsChannel = null;
+  }
+
+  reservationsChannel = sb
+    .channel("admin-new-reservations")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "reservations"
+      },
+      () => {
+        // Agrupar avisos muy seguidos para evitar recargas simultáneas
+        if (realtimeReloadTimer) {
+          clearTimeout(realtimeReloadTimer);
+        }
+
+        realtimeReloadTimer = setTimeout(async () => {
+          await loadAll();
+
+          showMessage(
+            $("#admin-msg"),
+            "Nueva solicitud recibida. La lista se ha actualizado automáticamente."
+          );
+
+          realtimeReloadTimer = null;
+        }, 500);
+      }
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        showMessage(
+          $("#admin-msg"),
+          "Actualización automática de nuevas solicitudes activada."
+        );
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        showMessage(
+          $("#admin-msg"),
+          "No se pudo activar la actualización automática. Puedes seguir usando el botón Actualizar.",
+          true
+        );
+
+        console.error("Estado de Supabase Realtime:", status);
+      }
+    });
+}
+
+async function stopReservationsRealtime() {
+  if (realtimeReloadTimer) {
+    clearTimeout(realtimeReloadTimer);
+    realtimeReloadTimer = null;
+  }
+
+  if (sb && reservationsChannel) {
+    await sb.removeChannel(reservationsChannel);
+    reservationsChannel = null;
+  }
 }
 
 // RESERVATIONS
@@ -290,6 +364,13 @@ function renderReservations() {
   const container = $("#reservations");
   if (!container) return;
 
+  // Conservar qué tarjetas estaban abiertas o minimizadas
+  const previousOpenStates = new Map(
+    [...container.querySelectorAll("details[data-reservation-card]")].map(
+      (card) => [String(card.dataset.reservationCard), card.open]
+    )
+  );
+
   const filter = $("#filter")?.value || "all";
 
   const filtered = reservations.filter((reservation) => {
@@ -307,6 +388,10 @@ function renderReservations() {
     const phone = digits(reservation.phone) || digits(WHATSAPP_NUMBER);
 
     const managed = isReservationManaged(reservation);
+
+    const shouldBeOpen = previousOpenStates.has(String(reservation.id))
+      ? previousOpenStates.get(String(reservation.id))
+      : !managed;
 
     const reservationLanguage = ["es", "en", "fr"].includes(reservation.language)
       ? reservation.language
@@ -337,7 +422,7 @@ function renderReservations() {
   <details
     class="reservation"
     data-reservation-card="${id}"
-    ${managed ? "" : "open"}
+    ${shouldBeOpen ? "open" : ""}
   >
 
     <summary style="display:block;list-style:none;cursor:pointer;">
@@ -1016,6 +1101,7 @@ async function openQuoteMessage(quoteId, channel) {
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT" || !session) {
+      void stopReservationsRealtime();
       loginPanel?.classList.remove("hidden");
       dashboard?.classList.add("hidden");
     }
