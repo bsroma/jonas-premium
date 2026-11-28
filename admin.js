@@ -205,8 +205,19 @@ async function initialize() {
     return;
   }
 
-  loginPanel?.classList.add("hidden");
+    loginPanel?.classList.add("hidden");
   dashboard?.classList.remove("hidden");
+
+  // Activar OneSignal únicamente para el administrador autorizado
+  try {
+    const OneSignal = await initializeOneSignalForAdmin(session.user.id);
+
+    if (!OneSignal.User.PushSubscription.optedIn) {
+      await OneSignal.Slidedown.promptPush();
+    }
+  } catch (error) {
+    console.error("Error al inicializar las notificaciones:", error);
+  }
 
   await loadAll();
 }
