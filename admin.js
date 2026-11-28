@@ -259,7 +259,30 @@ async function loadAll() {
   showMessage($("#admin-msg"), "Información actualizada.");
 }
 
-// SUPABASE REALTIME: NUEVAS SOLICITUDES
+// SUPABASE REALTIME: RESERVAS Y PRESUPUESTOS
+function scheduleRealtimeReload(message) {
+  // Agrupar eventos cercanos para evitar varias recargas simultáneas
+  if (realtimeReloadTimer) {
+    clearTimeout(realtimeReloadTimer);
+  }
+
+  realtimeReloadTimer = setTimeout(async () => {
+    try {
+      await loadAll();
+      showMessage($("#admin-msg"), message);
+    } catch (error) {
+      console.error("Error al actualizar los datos en tiempo real:", error);
+      showMessage(
+        $("#admin-msg"),
+        "Se recibió un cambio, pero no se pudo actualizar el panel. Puedes usar Actualizar.",
+        true
+      );
+    } finally {
+      realtimeReloadTimer = null;
+    }
+  }, 500);
+}
+
 async function startReservationsRealtime() {
   if (!sb) return;
 
@@ -270,7 +293,9 @@ async function startReservationsRealtime() {
   }
 
   reservationsChannel = sb
-    .channel("admin-new-reservations")
+    .channel("admin-realtime-reservations-quotes")
+
+    // Nueva solicitud
     .on(
       "postgres_changes",
       {
@@ -279,30 +304,67 @@ async function startReservationsRealtime() {
         table: "reservations"
       },
       () => {
-        // Agrupar avisos muy seguidos para evitar recargas simultáneas
-        if (realtimeReloadTimer) {
-          clearTimeout(realtimeReloadTimer);
-        }
-
-        realtimeReloadTimer = setTimeout(async () => {
-          await loadAll();
-
-          showMessage(
-            $("#admin-msg"),
-            "Nueva solicitud recibida. La lista se ha actualizado automáticamente."
-          );
-
-          realtimeReloadTimer = null;
-        }, 500);
+        scheduleRealtimeReload(
+          "Nueva solicitud recibida. La lista se ha actualizado automáticamente."
+        );
       }
     )
+
+    // Cambio de estado o modificación de una reserva
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "reservations"
+      },
+      () => {
+        scheduleRealtimeReload(
+          "Una reserva ha cambiado. El panel se ha actualizado automáticamente."
+        );
+      }
+    )
+
+    // Nuevo presupuesto
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "quotes"
+      },
+      () => {
+        scheduleRealtimeReload(
+          "Nuevo presupuesto recibido. El panel se ha actualizado automáticamente."
+        );
+      }
+    )
+
+    // Cambio de estado o modificación de un presupuesto
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "quotes"
+      },
+      () => {
+        scheduleRealtimeReload(
+          "Un presupuesto ha cambiado. El panel se ha actualizado automáticamente."
+        );
+      }
+    )
+
     .subscribe((status) => {
       if (status === "SUBSCRIBED") {
         showMessage(
           $("#admin-msg"),
-          "Actualización automática de nuevas solicitudes activada."
+          "Actualización automática de reservas y presupuestos activada."
         );
-      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+      } else if (
+        status === "CHANNEL_ERROR" ||
+        status === "TIMED_OUT"
+      ) {
         showMessage(
           $("#admin-msg"),
           "No se pudo activar la actualización automática. Puedes seguir usando el botón Actualizar.",
