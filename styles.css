@@ -1241,3 +1241,670 @@ footer {
     animation-iteration-count: 1 !important;
   }
 }
+/* =====================================================
+   NUEVO DISEÑO EDITORIAL - VEHÍCULO
+===================================================== */
+
+.vehicle-showcase {
+  position: relative;
+  overflow: hidden;
+  padding: 110px 10% 100px;
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(116, 22, 39, .13), transparent 40%),
+    linear-gradient(180deg, #171315 0%, #100d0f 100%);
+}
+
+.vehicle-editorial {
+  max-width: 1250px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  align-items: center;
+  gap: 65px;
+}
+
+.vehicle-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.vehicle-copy h2 {
+  margin: 0 0 24px;
+  color: #fff;
+  font-size: clamp(38px, 4vw, 54px);
+  line-height: 1.2;
+  letter-spacing: -2px;
+  font-weight: 600;
+}
+
+.vehicle-description {
+  max-width: 430px;
+  margin: 0;
+  color: #bcb3b4;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.vehicle-highlight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-top: 40px;
+  padding-left: 18px;
+  border-left: 2px solid var(--red-light);
+  color: #c9bfc0;
+  font-size: 14px;
+  letter-spacing: .5px;
+}
+
+.vehicle-highlight-number {
+  color: #fff;
+  font-size: 35px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.vehicle-photo {
+  min-width: 0;
+  height: 390px;
+  position: relative;
+  overflow: hidden;
+  background: #080809;
+  border: 1px solid rgba(255, 255, 255, .09);
+  box-shadow: 0 25px 65px rgba(0, 0, 0, .35);
+}
+
+.vehicle-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.vehicle-photo::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .75));
+  pointer-events: none;
+}
+
+.vehicle-photo-label {
+  position: absolute;
+  z-index: 1;
+  bottom: 23px;
+  left: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #fff;
+}
+
+.vehicle-photo-label span {
+  color: #e5bfc4;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.vehicle-photo-label strong {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.vehicle-information {
+  max-width: 1250px;
+  margin: 75px auto 0;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, .13);
+}
+
+.vehicle-information-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.vehicle-information-heading > span {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.vehicle-information-heading p {
+  max-width: 580px;
+  margin: 0;
+  color: #aaa1a2;
+  font-size: 15px;
+}
+
+.vehicle-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.vehicle-facts article {
+  display: flex;
+  gap: 15px;
+  padding: 12px 20px 10px 0;
+  margin-right: 20px;
+  border-right: 1px solid rgba(255, 255, 255, .10);
+}
+
+.vehicle-facts article:last-child {
+  border-right: 0;
+  margin-right: 0;
+}
+
+.vehicle-fact-number {
+  color: var(--red-light);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding-top: 3px;
+}
+
+.vehicle-facts strong {
+  display: block;
+  color: #f5f1f1;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.vehicle-facts p {
+  color: #aaa2a3;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+
+/* =====================================================
+   NUEVO DISEÑO - CATÁLOGO DE SERVICIOS
+===================================================== */
+
+.services-showcase {
+  position: relative;
+  overflow: hidden;
+  padding: 110px 10% 85px;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(113, 62, 42, .12), transparent 42%),
+    linear-gradient(180deg, #0b0a0b 0%, #111012 100%);
+}
+
+.services-heading {
+  max-width: 1250px;
+  margin: 0 auto 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 45px;
+}
+
+.services-heading h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 4vw, 49px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -1.7px;
+}
+
+.services-heading-side {
+  width: 290px;
+  flex-shrink: 0;
+  position: relative;
+  padding-left: 25px;
+  border-left: 1px solid rgba(227, 59, 80, .55);
+}
+
+.services-heading-mark {
+  display: block;
+  color: rgba(227, 59, 80, .7);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  line-height: 1.2;
+}
+
+.services-heading-side p {
+  margin: 12px 0 0;
+  color: #aaa2a3;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.services-catalog {
+  max-width: 1250px;
+  margin: 0 auto;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+}
+
+.service-item {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px;
+  align-items: center;
+  gap: 25px;
+  min-height: 145px;
+  padding: 25px 15px 25px 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, .13);
+  transition:
+    background .3s ease,
+    padding .3s ease;
+}
+
+.service-item:hover {
+  padding-left: 18px;
+  padding-right: 18px;
+  background: linear-gradient(90deg, rgba(135, 19, 42, .12), transparent);
+}
+
+.service-index {
+  color: var(--red-light);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.service-item-content h3 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.service-item-content p {
+  max-width: 700px;
+  margin: 0;
+  color: #aaa2a3;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.service-arrow {
+  color: #c9bfc0;
+  font-size: 25px;
+  transition:
+    color .25s ease,
+    transform .25s ease;
+}
+
+.service-item:hover .service-arrow {
+  color: var(--red-light);
+  transform: translate(3px, -3px);
+}
+
+.services-footer {
+  max-width: 1250px;
+  margin: 35px auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.services-footer > span {
+  color: #817779;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+.services-footer .text-link {
+  font-size: 14px;
+}
+
+
+/* =====================================================
+   NUEVO DISEÑO - COMPROMISO
+===================================================== */
+
+.trust-showcase {
+  position: relative;
+  overflow: hidden;
+  padding: 105px 10% 65px;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(132, 18, 42, .25), transparent 52%),
+    radial-gradient(ellipse at 0% 0%, rgba(91, 43, 36, .12), transparent 40%),
+    linear-gradient(135deg, #171012 0%, #100c0e 55%, #190d11 100%);
+  border-top: 1px solid rgba(255, 255, 255, .05);
+}
+
+.trust-heading {
+  max-width: 1250px;
+  margin: 0 auto 55px;
+}
+
+.trust-heading h2 {
+  max-width: 780px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(38px, 4.5vw, 55px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.trust-heading > p:last-child {
+  max-width: 580px;
+  margin: 20px 0 0;
+  color: #b9adaf;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.trust-pillars {
+  max-width: 1250px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  border-left: 1px solid rgba(255, 255, 255, .10);
+}
+
+.trust-pillars article {
+  min-height: 175px;
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+  padding: 32px;
+  border-right: 1px solid rgba(255, 255, 255, .10);
+  border-bottom: 1px solid rgba(255, 255, 255, .15);
+  transition: background .3s ease;
+}
+
+.trust-pillars article:hover {
+  background: rgba(174, 28, 54, .08);
+}
+
+.trust-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(227, 59, 80, .5);
+  color: var(--red-light);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.trust-pillars h3 {
+  margin: 2px 0 9px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.trust-pillars p {
+  max-width: 390px;
+  margin: 0;
+  color: #b3a8aa;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.trust-bottom-line {
+  max-width: 1250px;
+  margin: 55px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.trust-bottom-line span {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(227, 59, 80, .45));
+}
+
+.trust-bottom-line span:last-child {
+  background: linear-gradient(90deg, rgba(227, 59, 80, .45), transparent);
+}
+
+.trust-bottom-line p {
+  margin: 0;
+  color: #9c8589;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  text-align: center;
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 850px) {
+  .vehicle-showcase,
+  .services-showcase,
+  .trust-showcase {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .vehicle-editorial {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .vehicle-photo {
+    height: 320px;
+  }
+
+  .vehicle-facts {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 22px;
+  }
+
+  .vehicle-facts article:nth-child(2) {
+    border-right: 0;
+  }
+
+  .services-heading {
+    gap: 25px;
+  }
+
+  .service-item {
+    min-height: 130px;
+  }
+
+  .trust-pillars article {
+    padding: 25px;
+  }
+}
+
+
+/* =====================================================
+   MÓVIL
+===================================================== */
+
+@media (max-width: 520px) {
+  .vehicle-showcase {
+    padding: 70px 7% 65px;
+  }
+
+  .vehicle-editorial {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .vehicle-copy h2 {
+    font-size: 36px;
+    letter-spacing: -1.3px;
+  }
+
+  .vehicle-description {
+    font-size: 16px;
+  }
+
+  .vehicle-highlight {
+    margin-top: 25px;
+  }
+
+  .vehicle-photo {
+    height: 250px;
+  }
+
+  .vehicle-photo-label {
+    left: 17px;
+    bottom: 16px;
+  }
+
+  .vehicle-photo-label strong {
+    font-size: 21px;
+  }
+
+  .vehicle-information {
+    margin-top: 45px;
+    padding-top: 25px;
+  }
+
+  .vehicle-information-heading {
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .vehicle-information-heading p {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .vehicle-facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .vehicle-facts article,
+  .vehicle-facts article:nth-child(2) {
+    padding: 18px 0;
+    margin: 0;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .10);
+  }
+
+  .vehicle-facts article:last-child {
+    border-bottom: 0;
+  }
+
+  .vehicle-facts p {
+    font-size: 14px;
+  }
+
+  .services-showcase {
+    padding: 75px 7% 65px;
+  }
+
+  .services-heading {
+    display: block;
+    margin-bottom: 35px;
+  }
+
+  .services-heading h2 {
+    font-size: 34px;
+    letter-spacing: -1.2px;
+  }
+
+  .services-heading-side {
+    width: auto;
+    margin-top: 28px;
+  }
+
+  .service-item {
+    grid-template-columns: 38px minmax(0, 1fr) 22px;
+    gap: 12px;
+    min-height: auto;
+    padding: 23px 0;
+  }
+
+  .service-item:hover {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .service-item-content h3 {
+    font-size: 18px;
+  }
+
+  .service-item-content p {
+    font-size: 14px;
+  }
+
+  .service-index {
+    font-size: 13px;
+  }
+
+  .service-arrow {
+    font-size: 19px;
+  }
+
+  .services-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 28px;
+  }
+
+  .trust-showcase {
+    padding: 75px 7% 45px;
+  }
+
+  .trust-heading {
+    margin-bottom: 35px;
+  }
+
+  .trust-heading h2 {
+    font-size: 35px;
+    letter-spacing: -1.3px;
+  }
+
+  .trust-heading > p:last-child {
+    font-size: 15px;
+  }
+
+  .trust-pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .trust-pillars article {
+    min-height: auto;
+    padding: 23px 18px;
+    gap: 17px;
+    border-left: 0;
+    border-right: 1px solid rgba(255, 255, 255, .10);
+  }
+
+  .trust-pillars h3 {
+    font-size: 17px;
+  }
+
+  .trust-pillars p {
+    font-size: 14px;
+  }
+
+  .trust-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .trust-bottom-line {
+    margin-top: 35px;
+    gap: 10px;
+  }
+
+  .trust-bottom-line p {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
