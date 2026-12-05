@@ -1,3 +1,8 @@
-# Recursos de JHONAS PREMIUM
+# Fotografías JHONAS PREMIUM
 
-Archivos gráficos, identidad visual y fotografías del sitio web.
+Imágenes utilizadas en la web:
+
+- XPENG G6 principal.
+- XPENG G6 detalle.
+- Paisajes de Cantabria.
+- Créditos y licencias de las fotografías.
