@@ -179,6 +179,37 @@
     .privacy-footer span {
       font-size: 10px;
     }
+      .privacy-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 38px 20px;
+    background: #111;
+    border-top: 3px solid var(--red);
+    color: #999;
+    text-align: center;
+  }
+  
+  .footer-logo {
+    display: block;
+    width: 300px;
+    max-width: 85%;
+    height: 110px;
+    object-fit: contain;
+  }
+  
+  .privacy-footer span {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+  
+  @media (max-width: 600px) {
+    .footer-logo {
+      width: 250px;
+      height: 90px;
+    }
+  }
 
     /* MÓVIL */
 
