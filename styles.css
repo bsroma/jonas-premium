@@ -162,6 +162,12 @@ textarea {
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 100%;
   font-size: 14px;
   line-height: 1.6;
   letter-spacing: 2px;
@@ -170,15 +176,26 @@ textarea {
   margin: 0 0 20px;
 }
 
-.eyebrow span,
-.dot {
-  display: inline-block;
+.eyebrow span:first-child {
+  display: block;
+  flex: 0 0 8px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--red-light);
-  margin-right: 8px;
   box-shadow: 0 0 13px rgba(227, 59, 80, .55);
+}
+
+.eyebrow span:last-child {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
 }
 
 .hero h1 {
