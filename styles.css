@@ -174,7 +174,7 @@ a {
 }
 
 .button-red {
-  background: var(--red);
+  background: linear-gradient(135deg, #a90f26, #e12b42 55%, #a90f26);
   color: #fff;
 }
 
@@ -189,6 +189,11 @@ a {
   color: #eee;
   border-bottom: 1px solid #777;
   padding-bottom: 5px;
+}
+
+.text-link:hover {
+  color: var(--red-light);
+  border-color: var(--red-light);
 }
 
 .trust {
@@ -494,4 +499,467 @@ textarea {
   top: 50%;
   left: 10%;
   transform: translateY(-50%);
-  width:
+  width: min(550px, 80%);
+  max-width: 550px;
+}
+
+.experience h2 {
+  font-size: 42px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -1px;
+  margin: 12px 0 20px;
+}
+
+.experience > div > p:not(.eyebrow) {
+  font-size: 18px !important;
+  line-height: 1.9 !important;
+  color: #ddd;
+  max-width: 450px;
+}
+
+.light {
+  color: #fff;
+  border-color: #888;
+  display: inline-block;
+  margin-top: 18px;
+}
+
+/* CONTACTO */
+
+.contact-strip {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 65px 10%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: #111113;
+  border-top: 1px solid #29292c;
+}
+
+.contact-strip h2 {
+  color: #fff;
+  font-size: 32px !important;
+  margin: 0;
+}
+
+.contact-strip .eyebrow {
+  margin-bottom: 12px;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.contact-actions .button {
+  transition: transform .2s ease, background .2s ease;
+}
+
+.contact-actions .button:hover {
+  transform: translateY(-2px);
+}
+
+.button-light {
+  border: 1px solid #555;
+  background: #1b1b1e;
+  color: #fff;
+}
+
+.button-light:hover {
+  background: #29292d;
+}
+
+/* PIE DE PÁGINA */
+
+footer {
+  padding: 28px 6.5%;
+  background: #050506;
+  color: #aaa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 15px !important;
+  line-height: 1.8 !important;
+  border-top: 1px solid #29292c;
+}
+
+.brand-footer {
+  color: #fff;
+}
+
+.brand-footer .brand-logo {
+  width: 220px !important;
+  max-height: 75px;
+}
+
+.brand-footer small {
+  color: #999;
+}
+
+.image-credit {
+  display: block;
+  width: 100%;
+  color: #999;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.image-credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #ccc;
+}
+
+/* WHATSAPP */
+
+.whatsapp-float {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #1fae62;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 5px 20px #0005;
+  z-index: 10;
+  transition: all .2s ease;
+}
+
+.whatsapp-float:hover {
+  transform: translateY(-3px);
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+  .topbar {
+    padding: 10px 5%;
+    min-height: 90px;
+    gap: 14px;
+  }
+
+  .brand-logo {
+    width: 210px !important;
+    max-height: 72px;
+  }
+
+  .topbar nav {
+    display: none;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 48px 6% 58px;
+    gap: 28px;
+  }
+
+  .hero-visual {
+    height: 360px;
+  }
+
+  .booking-wrap {
+    padding: 58px 6% 62px;
+  }
+
+  .booking-form {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 24px;
+  }
+
+  .booking-heading,
+  .section-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .services {
+    padding: 70px 6%;
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .service-grid article:nth-child(2) {
+    border-right: 0;
+  }
+
+  .service-grid article {
+    padding-bottom: 24px;
+  }
+
+  .contact-strip {
+    padding: 45px 6%;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  footer {
+    flex-wrap: wrap;
+    padding: 28px 6%;
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 520px) {
+  body {
+    font-size: 18px !important;
+  }
+
+  .topbar {
+    min-height: 76px;
+    padding: 10px 5%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand language"
+      "phone phone";
+    gap: 5px 12px;
+  }
+
+  .topbar .brand {
+    grid-area: brand;
+    gap: 8px;
+    font-size: 14px !important;
+  }
+
+  .topbar .brand-logo {
+    width: 190px !important;
+    max-height: 58px;
+  }
+
+  .header-language {
+    grid-area: language;
+    justify-self: end;
+    margin: 0;
+  }
+
+  .language-select {
+    min-height: 38px;
+    padding: 5px 9px;
+  }
+
+  .top-phone {
+    grid-area: phone;
+    justify-self: end;
+    font-size: 12px !important;
+    padding-right: 2px;
+  }
+
+  .hero {
+    padding: 38px 6% 46px;
+    gap: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 9.5vw, 46px);
+    letter-spacing: -1.9px;
+    line-height: 1.15 !important;
+  }
+
+  .intro {
+    font-size: 18px !important;
+    line-height: 1.8 !important;
+    margin-bottom: 0;
+  }
+
+  .hero-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .hero-visual {
+    height: 270px;
+  }
+
+  .image-caption {
+    left: 18px;
+    bottom: 18px;
+  }
+
+  .image-caption span {
+    font-size: 10px;
+  }
+
+  .image-caption b {
+    font-size: 20px;
+  }
+
+  .vehicle-note {
+    top: 12px;
+    right: 12px;
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+
+  .booking-wrap {
+    padding: 48px 6%;
+  }
+
+  .booking-heading h2,
+  .section-top h2 {
+    font-size: 32px !important;
+  }
+
+  .booking-heading > p,
+  .section-top > p {
+    font-size: 15px !important;
+  }
+
+  .booking-form {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 17px;
+  }
+
+  .field-wide {
+    grid-column: auto;
+  }
+
+  .field label {
+    font-size: 17px !important;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 18px !important;
+    min-height: 58px !important;
+  }
+
+  .consent {
+    font-size: 15px !important;
+  }
+
+  .form-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .button {
+    font-size: 17px !important;
+    min-height: 56px;
+  }
+
+  .services {
+    padding: 62px 7%;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-grid article {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    margin: 0;
+    padding: 20px 0;
+  }
+
+  .service-grid h3 {
+    font-size: 19px !important;
+  }
+
+  .service-grid p {
+    font-size: 17px !important;
+  }
+
+  .experience {
+    height: 450px;
+  }
+
+  .experience > img {
+    object-position: center;
+  }
+
+  .experience > div {
+    left: 7%;
+    right: 7%;
+    width: auto;
+    max-width: none;
+  }
+
+  .experience h2 {
+    font-size: 31px;
+  }
+
+  .experience > div > p:not(.eyebrow) {
+    font-size: 15px !important;
+  }
+
+  .contact-strip {
+    padding: 42px 7%;
+  }
+
+  .contact-strip h2 {
+    font-size: 25px !important;
+  }
+
+  .contact-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .contact-actions .button {
+    flex: 1;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+    font-size: 15px !important;
+    gap: 16px;
+    padding: 28px 7%;
+  }
+
+  .brand-footer .brand-logo {
+    width: 190px !important;
+    max-height: 65px;
+  }
+
+  .image-credit {
+    font-size: 10px;
+  }
+
+  .whatsapp-float {
+    width: 54px;
+    height: 54px;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+/* PANTALLAS MUY ESTRECHAS */
+
+@media (max-width: 360px) {
+  .topbar .brand-logo {
+    width: 165px !important;
+  }
+
+  .top-phone {
+    font-size: 11px !important;
+  }
+
+  .hero h1 {
+    font-size: 37px;
+  }
+
+  .hero-visual {
+    height: 235px;
+  }
+}
