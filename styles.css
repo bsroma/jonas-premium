@@ -77,9 +77,9 @@ textarea {
 
 .brand-logo {
   display: block;
-  width: 250px !important;
+  width: 310px !important;
   height: auto !important;
-  max-height: 85px;
+  max-height: 105px;
   object-fit: contain;
 }
 
@@ -798,8 +798,8 @@ footer {
 }
 
 .brand-footer .brand-logo {
-  width: 220px !important;
-  max-height: 75px;
+  width: 270px !important;
+  max-height: 90px;
 }
 
 .brand-footer small {
@@ -945,10 +945,10 @@ footer {
     font-size: 14px !important;
   }
 
-  .topbar .brand-logo {
-    width: 190px !important;
-    max-height: 58px;
-  }
+.topbar .brand-logo {
+  width: 225px !important;
+  max-height: 70px;
+}
 
   .header-language {
     grid-area: language;
@@ -1158,9 +1158,9 @@ footer {
 /* PANTALLAS MUY ESTRECHAS */
 
 @media (max-width: 360px) {
-  .topbar .brand-logo {
-    width: 165px !important;
-  }
+.topbar .brand-logo {
+  width: 195px !important;
+}
 
   .top-phone {
     font-size: 11px !important;
