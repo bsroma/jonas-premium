@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151515">
-  <meta name="description" content="JONAS PREMIUM. Transporte ejecutivo desde Cantabria a cualquier destino de España.">
-  <title>JONAS PREMIUM | Transporte ejecutivo</title>
+  <meta name="description" content="JHONAS PREMIUM. Transporte ejecutivo desde Cantabria a cualquier destino de España.">
+  <title>JHONAS PREMIUM | Transporte ejecutivo</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,21 +26,96 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .header-language { display:flex; align-items:center; }
+
+    .header-language {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-logo {
+      display: block;
+      width: auto;
+      height: 48px;
+      max-width: 230px;
+      object-fit: contain;
+    }
+
+    .brand-footer .brand-logo {
+      height: 42px;
+    }
+
+    .photo-credit {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      line-height: 1.5;
+      font-weight: 500;
+      opacity: .9;
+    }
+
+    .photo-credit a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
     .field input, .field select, .field textarea {
       font-size: 17px;
     }
-    .field label { font-size: 16px; font-weight: 700; }
-    .consent { font-size: 15px; line-height: 1.7; }
-    .form-bottom p { font-size: 15px; line-height: 1.6; }
-    .button { min-height: 54px; font-size: 16px; }
-    .service-grid article p { font-size: 16px; line-height: 1.8; }
+
+    .field label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .consent {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .form-bottom p {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .button {
+      min-height: 54px;
+      font-size: 16px;
+    }
+
+    .service-grid article p {
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
     @media(max-width:760px) {
-      .header-language { margin: 8px 0; }
-      .language-select { min-height: 46px; }
-      .field input, .field select, .field textarea { font-size: 16px; }
-      .field label { font-size: 16px; }
-      .consent { font-size: 14px; }
+      .header-language {
+        margin: 8px 0;
+      }
+
+      .language-select {
+        min-height: 46px;
+      }
+
+      .brand-logo {
+        height: 40px;
+        max-width: 190px;
+      }
+
+      .brand-footer .brand-logo {
+        height: 36px;
+      }
+
+      .field input, .field select, .field textarea {
+        font-size: 16px;
+      }
+
+      .field label {
+        font-size: 16px;
+      }
+
+      .consent {
+        font-size: 14px;
+      }
     }
   </style>
 </head>
@@ -48,9 +123,11 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="#">
-    <span class="brand-mark">J</span>
-    <span>JONAS <b>PREMIUM</b><small>TRANSPORTE EJECUTIVO</small></span>
+  <a class="brand" href="#" aria-label="JHONAS PREMIUM - Inicio">
+    <img
+      class="brand-logo"
+      src="./assets/brand/jhonas-premium-logo.svg"
+      alt="JHONAS PREMIUM - Transporte ejecutivo">
   </a>
 
   <nav>
@@ -105,13 +182,18 @@
 
   <div class="hero-visual">
     <img
-  src="https://upload.wikimedia.org/wikipedia/commons/4/49/XPeng_G6_%282025%29_IAA_2025_DSC_2057.jpg"
-  alt="XPENG G6, modelo 2025"
-  loading="eager">
+      src="./assets/images/xpeng-g6-main.jpg"
+      alt="Vista frontal de un XPENG G6"
+      loading="eager">
 
     <div class="image-caption">
       <span data-site-i18n="imageLocation">CANTABRIA, NORTE DE ESPAÑA</span>
       <b data-site-i18n="imageCaption">Un servicio a tu altura.</b>
+      <small class="photo-credit">
+        Foto: Alexander-93 ·
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+           target="_blank" rel="noopener">CC BY-SA 4.0</a>
+      </small>
     </div>
 
     <div class="vehicle-note">
@@ -268,9 +350,9 @@
 <section class="experience" id="experiencia">
 
   <img
-  src="https://www.sensacionrural.es/blog/wp-content/uploads/2015/05/san-vicente-barquera.jpg"
-  alt="Vista panorámica de San Vicente de la Barquera, Cantabria"
-  loading="lazy">
+    src="./assets/images/cantabria-san-vicente.jpg"
+    alt="Vista panorámica de San Vicente de la Barquera, Cantabria"
+    loading="lazy">
 
   <div>
     <p class="eyebrow" data-site-i18n="experienceEyebrow">NUESTRO ORIGEN, TU DESTINO</p>
@@ -281,8 +363,14 @@
     </h2>
 
     <p data-site-i18n="experienceText">
-      Con base en Cantabria y vocación nacional, JONAS PREMIUM conecta personas y destinos con un trato cercano y una experiencia ejecutiva.
+      Con base en Cantabria y vocación nacional, JHONAS PREMIUM conecta personas y destinos con un trato cercano y una experiencia ejecutiva.
     </p>
+
+    <small class="photo-credit">
+      Fotografía: Luis Fermín Turiel Peredo /
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+         target="_blank" rel="noopener">CC BY-SA 4.0</a>
+    </small>
 
     <a class="text-link light" href="#reserva" data-site-i18n="planTrip">
       Planifica tu próximo viaje ↗
@@ -314,18 +402,17 @@
 </main>
 
 <footer>
-  <a class="brand brand-footer" href="#">
-    <span class="brand-mark">J</span>
-    <span>JONAS <b>PREMIUM</b><small>TRANSPORTE EJECUTIVO</small></span>
+  <a class="brand brand-footer" href="#" aria-label="JHONAS PREMIUM - Inicio">
+    <img
+      class="brand-logo"
+      src="./assets/brand/jhonas-premium-logo.svg"
+      alt="JHONAS PREMIUM - Transporte ejecutivo">
   </a>
 
   <p data-site-i18n="footerText">Desde Cantabria · Viajes por toda España</p>
-  <span>© <span id="year"></span> JONAS PREMIUM</span>
+  <span>© <span id="year"></span> JHONAS PREMIUM</span>
   <a href="./privacidad.html" data-site-i18n="privacyLink">Privacidad</a>
   <a href="./admin.html" data-site-i18n="adminLink">Acceso administración</a>
-
-
-
 </footer>
 
 <a class="whatsapp-float"
@@ -365,7 +452,7 @@ const siteTranslations = {
     serviceCard4Text:"Flexibilidad, discreción y un vehículo a tu disposición según tus necesidades.",
     experienceEyebrow:"NUESTRO ORIGEN, TU DESTINO",
     experienceTitle:"La esencia del norte.<br><em>La libertad de llegar más lejos.</em>",
-    experienceText:"Con base en Cantabria y vocación nacional, JONAS PREMIUM conecta personas y destinos con un trato cercano y una experiencia ejecutiva.",
+    experienceText:"Con base en Cantabria y vocación nacional, JHONAS PREMIUM conecta personas y destinos con un trato cercano y una experiencia ejecutiva.",
     planTrip:"Planifica tu próximo viaje ↗", contactEyebrow:"ATENCIÓN PERSONAL",
     contactTitle:"Hablemos de tu próximo viaje.", callNow:"Llamar ahora",
     footerText:"Desde Cantabria · Viajes por toda España",
@@ -403,7 +490,7 @@ const siteTranslations = {
     serviceCard4Text:"Flexibility, discretion and a vehicle at your disposal to suit your needs.",
     experienceEyebrow:"OUR HOME, YOUR DESTINATION",
     experienceTitle:"The spirit of the north.<br><em>The freedom to go further.</em>",
-    experienceText:"Based in Cantabria and serving destinations nationwide, JONAS PREMIUM connects people and places with personal attention and an executive travel experience.",
+    experienceText:"Based in Cantabria and serving destinations nationwide, JHONAS PREMIUM connects people and places with personal attention and an executive travel experience.",
     planTrip:"Plan your next journey ↗", contactEyebrow:"PERSONAL SERVICE",
     contactTitle:"Let's talk about your next journey.", callNow:"Call now",
     footerText:"Based in Cantabria · Nationwide journeys",
@@ -441,7 +528,7 @@ const siteTranslations = {
     serviceCard4Text:"Flexibilité, discrétion et véhicule à votre disposition selon vos besoins.",
     experienceEyebrow:"NOTRE ORIGINE, VOTRE DESTINATION",
     experienceTitle:"L'essence du nord.<br><em>La liberté d'aller plus loin.</em>",
-    experienceText:"Basé en Cantabrie et présent dans toute l'Espagne, JONAS PREMIUM relie les personnes et les destinations avec une attention personnalisée et une expérience exécutive.",
+    experienceText:"Basé en Cantabrie et présent dans toute l'Espagne, JHONAS PREMIUM relie les personnes et les destinations avec une attention personnalisée et une expérience exécutive.",
     planTrip:"Préparez votre prochain voyage ↗", contactEyebrow:"SERVICE PERSONNALISÉ",
     contactTitle:"Parlons de votre prochain voyage.", callNow:"Appeler maintenant",
     footerText:"Depuis la Cantabrie · Voyages dans toute l'Espagne",
