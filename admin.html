@@ -83,10 +83,11 @@
       width: 100%;
       max-width: 430px;
       padding: 42px;
-      background: white;
+      background: #151515;
       border: 1px solid #ffffff18;
       border-radius: 18px;
-      box-shadow: 0 25px 80px #0005;
+      box-shadow: 0 25px 80px #0008;
+      color: #fff;
     }
 
     .login-brand {
@@ -111,8 +112,31 @@
 
     .login-card > p {
       margin: 0 0 27px;
-      color: var(--muted);
+      color: #bdbdbd;
       line-height: 1.7;
+    }
+    
+    .login-card h1 {
+      color: #fff;
+    }
+    
+    .login-card label {
+      color: #ddd;
+    }
+    
+    .login-card input {
+      background: #222;
+      border-color: #3a3a3a;
+      color: #fff;
+    }
+    
+    .login-card input::placeholder {
+      color: #888;
+    }
+    
+    .login-card input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px #e6394625;
     }
 
     /* FORMULARIOS */
