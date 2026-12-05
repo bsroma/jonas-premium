@@ -983,9 +983,9 @@ footer {
   }
 
   .topbar .brand-logo {
-    width: 225px;
+    width: 270px;
     max-width: 100%;
-    max-height: 70px;
+    max-height: 90px;
   }
 
   .header-language {
@@ -1212,7 +1212,8 @@ footer {
 
 @media (max-width: 360px) {
   .topbar .brand-logo {
-    width: 195px;
+    width: 235px;
+    max-height: 80px;
   }
 
   .top-phone {
