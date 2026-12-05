@@ -4,8 +4,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111111">
-  <title>Panel de administración | JONAS PREMIUM</title>
+  <meta name="theme-color" content="#151515">
+  <meta name="description" content="Panel privado de administración de JHONAS PREMIUM. Gestión de solicitudes de transporte ejecutivo y presupuestos.">
+  <title>Administración | JHONAS PREMIUM</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +59,13 @@
       display: none !important;
     }
 
+    /* IDENTIDAD CORPORATIVA */
+
+    .brand-logo {
+      display: block;
+      object-fit: contain;
+    }
+
     /* LOGIN */
 
     .login-screen {
@@ -84,23 +92,15 @@
     .login-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
       margin-bottom: 38px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 1px;
     }
 
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border: 2px solid var(--red);
-      border-radius: 50%;
-      color: var(--red);
-      font-size: 25px;
-      font-weight: 800;
+    .login-brand .brand-logo {
+      width: 100%;
+      max-width: 270px;
+      height: 88px;
+      object-fit: contain;
     }
 
     .login-card h1 {
@@ -190,37 +190,40 @@
       flex-direction: column;
       padding: 27px 19px;
       background:
-        radial-gradient(circle at 100% 0%, #301719 0, transparent 35%),
-        var(--dark);
+        radial-gradient(circle at 100% 0%, #401a1e 0, transparent 38%),
+        linear-gradient(180deg, #151515 0%, #101010 100%);
       color: white;
     }
 
     .sidebar-brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       padding: 0 7px 30px;
       border-bottom: 1px solid #ffffff17;
     }
 
-    .sidebar-brand .brand-mark {
-      flex-shrink: 0;
-      width: 39px;
-      height: 39px;
+    .sidebar-brand .brand-logo {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      object-fit: contain;
     }
 
     .brand-name {
+      color: #fff;
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
     }
 
     .brand-subtitle {
       display: block;
       margin-top: 4px;
-      color: #999;
+      color: var(--red);
       font-size: 9px;
-      letter-spacing: 2px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
     }
 
     .nav-label {
@@ -311,6 +314,7 @@
       justify-content: space-between;
       gap: 20px;
       padding: 16px 38px;
+      border-top: 3px solid var(--red);
       border-bottom: 1px solid var(--line);
       background: white;
     }
@@ -817,7 +821,7 @@
       padding: 12px 20px;
       border: 0;
       border-radius: 8px;
-      background: #171717;
+      background: var(--red);
       color: white;
       font-size: 11px;
       font-weight: 800;
@@ -825,7 +829,7 @@
     }
 
     .quote-form button:hover {
-      background: var(--red);
+      background: var(--red-dark);
       transform: translateY(-1px);
     }
 
@@ -1056,6 +1060,12 @@
         padding: 0 2px 14px;
       }
 
+      .sidebar-brand .brand-logo {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+      }
+
       .nav-label,
       .sidebar-bottom {
         display: none;
@@ -1229,15 +1239,22 @@
       .login-card {
         padding: 28px 23px;
       }
+
+      .login-brand .brand-logo {
+        max-width: 230px;
+        height: 76px;
+      }
     }
   </style>
+
   <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-</script>
-<script
-  src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-  defer
-></script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+  </script>
+
+  <script
+    src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+    defer
+  ></script>
 </head>
 
 <body>
@@ -1245,14 +1262,17 @@
   <!-- LOGIN -->
   <section class="login-screen" id="login-panel">
     <div class="login-card">
+
       <div class="login-brand">
-        <span class="brand-mark">J</span>
-        <span>JONAS PREMIUM</span>
+        <img
+          class="brand-logo"
+          src="./assets/brand/jhonas-premium-logo.svg"
+          alt="JHONAS PREMIUM - Transporte ejecutivo">
       </div>
 
-      <div class="eyebrow">Área privada</div>
+      <div class="eyebrow">ÁREA PRIVADA</div>
       <h1>Bienvenido</h1>
-      <p>Accede al panel de administración de JONAS PREMIUM.</p>
+      <p>Accede al panel de administración de JHONAS PREMIUM.</p>
 
       <form id="login-form">
         <label>
@@ -1278,6 +1298,7 @@
         <button class="primary-btn" type="submit">Iniciar sesión</button>
         <p class="login-message" id="login-msg" role="status"></p>
       </form>
+
     </div>
   </section>
 
@@ -1285,17 +1306,23 @@
   <div class="app-shell hidden" id="dashboard">
 
     <aside class="sidebar">
+
       <div class="sidebar-brand">
-        <span class="brand-mark">J</span>
+        <img
+          class="brand-logo"
+          src="./assets/brand/jhonas-premium-emblem.svg"
+          alt="Emblema JHONAS PREMIUM">
+
         <div>
-          <div class="brand-name">JONAS PREMIUM</div>
-          <span class="brand-subtitle">ADMINISTRATION</span>
+          <div class="brand-name">JHONAS PREMIUM</div>
+          <span class="brand-subtitle">TRANSPORTE EJECUTIVO</span>
         </div>
       </div>
 
       <div class="nav-label">GESTIÓN</div>
 
       <nav class="side-nav">
+
         <button type="button" class="active" data-tab="reservations">
           <span class="nav-icon">▦</span>
           Solicitudes
@@ -1305,20 +1332,24 @@
           <span class="nav-icon">€</span>
           Presupuestos
         </button>
+
       </nav>
 
       <div class="sidebar-bottom">
         <a href="./index.html">← Volver a la web pública</a>
+
         <div class="sidebar-note">
-          JONAS PREMIUM<br>
+          JHONAS PREMIUM<br>
           Transporte ejecutivo
         </div>
       </div>
+
     </aside>
 
     <main class="main-area">
 
       <header class="topbar">
+
         <div class="topbar-title">
           <strong>Panel de administración</strong>
           Gestión de servicios y clientes
@@ -1328,13 +1359,14 @@
           <button type="button" id="refresh-all">↻ Actualizar</button>
           <button type="button" class="logout-btn" id="logout">Cerrar sesión</button>
         </div>
+
       </header>
 
       <div class="content">
 
         <div class="page-heading">
           <div>
-            <div class="eyebrow">JONAS PREMIUM · CONTROL CENTER</div>
+            <div class="eyebrow">JHONAS PREMIUM · PANEL DE GESTIÓN</div>
             <h1>Panel de gestión</h1>
             <p>Administra las solicitudes de servicio y los presupuestos de tus clientes.</p>
           </div>
@@ -1392,6 +1424,7 @@
           </div>
 
           <div class="content-panel">
+
             <div class="toolbar">
               <p class="status-message" id="admin-msg" role="status">
                 Información del panel
@@ -1409,6 +1442,7 @@
             <div id="reservations">
               <div class="empty">Cargando solicitudes...</div>
             </div>
+
           </div>
 
         </section>
@@ -1424,9 +1458,11 @@
           </div>
 
           <div class="content-panel">
+
             <div id="quotes-list">
               <div class="empty">Cargando presupuestos...</div>
             </div>
+
           </div>
 
         </section>
