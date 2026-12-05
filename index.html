@@ -32,18 +32,6 @@
       align-items: center;
     }
 
-    .brand-logo {
-      display: block;
-      width: auto;
-      height: 48px;
-      max-width: 230px;
-      object-fit: contain;
-    }
-
-    .brand-footer .brand-logo {
-      height: 42px;
-    }
-
     .photo-credit {
       display: block;
       margin-top: 6px;
@@ -184,7 +172,9 @@
     <img
       src="./assets/images/xpeng-g6-main.jpg"
       alt="Vista frontal de un XPENG G6"
-      loading="eager">
+      loading="eager"
+      fetchpriority="high"
+      decoding="async">
 
     <div class="image-caption">
       <span data-site-i18n="imageLocation">CANTABRIA, NORTE DE ESPAÑA</span>
