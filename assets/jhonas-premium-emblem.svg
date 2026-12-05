@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title">
-  <title id="title">Emblema JHONAS</title>
-  <defs><linearGradient id="redMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f05a61"/><stop offset=".48" stop-color="#c92531"/><stop offset="1" stop-color="#86151e"/></linearGradient></defs>
-  <path d="M64 8H105L124 27V99C124 136 97 158 63 158C27 158 3 133 3 99V79H43V99C43 111 51 119 64 119C77 119 85 110 85 96V48H39Z" fill="url(#redMetal)"/>
-  <path d="M60 72H96V98C96 111 87 120 74 120C61 120 52 111 52 98V72Z" fill="#fff"/>
-</svg>
