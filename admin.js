@@ -32,14 +32,41 @@ const loginMessage = $("#login-msg");
 let sb = null;
 let reservations = [];
 let quotes = [];
+
 let reservationsChannel = null;
 let realtimeReloadTimer = null;
+let loadAllPromise = null;
+let initializationPromise = null;
 
-// ONESIGNAL PUSH NOTIFICATIONS
 const ONESIGNAL_APP_ID = "b3e5eff5-19cf-40d7-b54a-a561253a2941";
 
 let oneSignalInitialized = false;
 
+const ready = Boolean(
+  SUPABASE_URL &&
+  SUPABASE_ANON_KEY &&
+  SUPABASE_URL.startsWith("https://")
+);
+
+if (ready) {
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} else {
+  showMessage(
+    loginMessage,
+    "Configuración de Supabase no disponible.",
+    true
+  );
+}
+
+// GENERAL MESSAGES
+function showMessage(element, message, isError = false) {
+  if (!element) return;
+
+  element.textContent = message;
+  element.style.color = isError ? "#c62828" : "";
+}
+
+// ONESIGNAL
 function initializeOneSignalForAdmin(userId) {
   return new Promise((resolve, reject) => {
     window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -59,8 +86,8 @@ function initializeOneSignalForAdmin(userId) {
         }
 
         await OneSignal.login(userId);
-        resolve(OneSignal);
 
+        resolve(OneSignal);
       } catch (error) {
         reject(error);
       }
@@ -68,22 +95,43 @@ function initializeOneSignalForAdmin(userId) {
   });
 }
 
-const ready = Boolean(
-  SUPABASE_URL &&
-  SUPABASE_ANON_KEY &&
-  SUPABASE_URL.startsWith("https://")
-);
+async function setupAdminNotifications(userId) {
+  try {
+    const OneSignal = await initializeOneSignalForAdmin(userId);
 
-if (ready) {
-  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} else if (loginMessage) {
-  loginMessage.textContent = "Configuración de Supabase no disponible.";
+    if (!OneSignal.User.PushSubscription.optedIn) {
+      await OneSignal.Slidedown.promptPush();
+    }
+  } catch (error) {
+    console.error(
+      "No se pudieron inicializar las notificaciones:",
+      error
+    );
+  }
 }
 
-function showMessage(element, message, isError = false) {
-  if (!element) return;
-  element.textContent = message;
-  element.style.color = isError ? "#c62828" : "";
+async function logoutOneSignal() {
+  if (!oneSignalInitialized) return;
+
+  try {
+    await new Promise((resolve, reject) => {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+      window.OneSignalDeferred.push(async (OneSignal) => {
+        try {
+          await OneSignal.logout();
+          resolve();
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+  } catch (error) {
+    console.warn(
+      "No se pudo cerrar la sesión de OneSignal:",
+      error
+    );
+  }
 }
 
 // DASHBOARD STATISTICS
@@ -118,12 +166,17 @@ function showTab(name) {
   });
 
   document.querySelectorAll("[data-tab]").forEach((button) => {
-    button.classList.toggle("active", button.dataset.tab === name);
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === name
+    );
   });
 }
 
 document.querySelectorAll("[data-tab]").forEach((button) => {
-  button.addEventListener("click", () => showTab(button.dataset.tab));
+  button.addEventListener("click", () => {
+    showTab(button.dataset.tab);
+  });
 });
 
 // LOGIN
@@ -135,52 +188,71 @@ $("#login-form")?.addEventListener("submit", async (event) => {
   const email = $("#login-email")?.value.trim();
   const password = $("#login-password")?.value;
 
-  showMessage(loginMessage, "Iniciando sesión...");
-
-  const { error } = await sb.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
+  if (!email || !password) {
     showMessage(
       loginMessage,
-      "No se pudo iniciar sesión: " + error.message,
+      "Introduce tu correo electrónico y contraseña.",
       true
     );
     return;
   }
 
-  await initialize();
+  const submitButton = event.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+
+  if (submitButton) submitButton.disabled = true;
+
+  showMessage(loginMessage, "Iniciando sesión...");
+
+  try {
+    const { error } = await sb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await initialize();
+  } catch (error) {
+    showMessage(
+      loginMessage,
+      "No se pudo iniciar sesión: " + error.message,
+      true
+    );
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
 
 // LOGOUT
 $("#logout")?.addEventListener("click", async () => {
   if (!sb) return;
 
-  if (oneSignalInitialized) {
-    try {
-      await new Promise((resolve, reject) => {
-        window.OneSignalDeferred.push(async (OneSignal) => {
-          try {
-            await OneSignal.logout();
-            resolve();
-          } catch (error) {
-            reject(error);
-          }
-        });
-      });
-    } catch (error) {
-      console.warn("No se pudo cerrar la sesión de OneSignal:", error);
-    }
+  const button = $("#logout");
+
+  if (button) button.disabled = true;
+
+  await logoutOneSignal();
+  await stopReservationsRealtime();
+
+  const { error } = await sb.auth.signOut();
+
+  if (error) {
+    showMessage(
+      $("#admin-msg"),
+      "No se pudo cerrar la sesión: " + error.message,
+      true
+    );
+
+    if (button) button.disabled = false;
+    return;
   }
 
-  await stopReservationsRealtime();
-  await sb.auth.signOut();
   location.reload();
 });
 
-// REFRESH MANUAL
+// MANUAL REFRESH
 $("#refresh-all")?.addEventListener("click", async () => {
   await loadAll();
 });
@@ -194,99 +266,162 @@ $("#filter")?.addEventListener("change", () => {
 async function initialize() {
   if (!sb) return;
 
-  const {
-    data: { session }
-  } = await sb.auth.getSession();
-
-  if (!session) {
-    loginPanel?.classList.remove("hidden");
-    dashboard?.classList.add("hidden");
-    return;
+  if (initializationPromise) {
+    return initializationPromise;
   }
 
-  const { data: admin, error } = await sb
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", session.user.id)
-    .maybeSingle();
+  initializationPromise = (async () => {
+    try {
+      const {
+        data: { session },
+        error: sessionError
+      } = await sb.auth.getSession();
 
-  if (error || !admin) {
-    showMessage(
-      loginMessage,
-      "Esta cuenta no tiene permisos de administrador.",
-      true
-    );
+      if (sessionError) throw sessionError;
 
-    await sb.auth.signOut();
+      if (!session) {
+        loginPanel?.classList.remove("hidden");
+        dashboard?.classList.add("hidden");
+        return;
+      }
 
-    loginPanel?.classList.remove("hidden");
-    dashboard?.classList.add("hidden");
-    return;
-  }
+      const { data: admin, error: adminError } = await sb
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
 
-  loginPanel?.classList.add("hidden");
-  dashboard?.classList.remove("hidden");
+      if (adminError || !admin) {
+        showMessage(
+          loginMessage,
+          "Esta cuenta no tiene permisos de administrador.",
+          true
+        );
 
-  // Activar OneSignal únicamente para el administrador autorizado
-  try {
-    const OneSignal = await initializeOneSignalForAdmin(session.user.id);
+        await sb.auth.signOut();
 
-    if (!OneSignal.User.PushSubscription.optedIn) {
-      await OneSignal.Slidedown.promptPush();
+        loginPanel?.classList.remove("hidden");
+        dashboard?.classList.add("hidden");
+
+        return;
+      }
+
+      loginPanel?.classList.add("hidden");
+      dashboard?.classList.remove("hidden");
+
+      // Cargar primero los datos del panel.
+      await loadAll();
+
+      // Activar actualización automática.
+      await startReservationsRealtime();
+
+      // Las notificaciones no deben bloquear la carga del panel.
+      void setupAdminNotifications(session.user.id);
+
+    } catch (error) {
+      console.error("Error al inicializar el panel:", error);
+
+      showMessage(
+        loginMessage,
+        "No se pudo inicializar el panel. Comprueba tu conexión e inténtalo de nuevo.",
+        true
+      );
     }
-  } catch (error) {
-    console.error("Error al inicializar las notificaciones:", error);
+  })();
+
+  try {
+    await initializationPromise;
+  } finally {
+    initializationPromise = null;
   }
-
-  await loadAll();
-
-  // Activar actualización automática después de comprobar el acceso
-  await startReservationsRealtime();
 }
 
 // LOAD ALL DATA
 async function loadAll() {
-  showMessage($("#admin-msg"), "Actualizando información...");
+  if (!sb) return;
 
-  await Promise.all([
-    loadReservations(),
-    loadQuotes()
-  ]);
+  // Evitar varias cargas simultáneas.
+  if (loadAllPromise) {
+    return loadAllPromise;
+  }
 
-  renderReservations();
-  updateStats();
+  loadAllPromise = (async () => {
+    showMessage($("#admin-msg"), "Actualizando información...");
 
-  showMessage($("#admin-msg"), "Información actualizada.");
+    try {
+      const results = await Promise.all([
+        loadReservations(),
+        loadQuotes()
+      ]);
+
+      const hasErrors = results.some((result) => result === false);
+
+      renderReservations();
+      updateStats();
+
+      if (hasErrors) {
+        showMessage(
+          $("#admin-msg"),
+          "Algunos datos no pudieron actualizarse. Comprueba la conexión o vuelve a intentarlo.",
+          true
+        );
+      } else {
+        showMessage(
+          $("#admin-msg"),
+          "Información actualizada correctamente."
+        );
+      }
+
+    } catch (error) {
+      console.error("Error al cargar el panel:", error);
+
+      showMessage(
+        $("#admin-msg"),
+        "No se pudo actualizar toda la información.",
+        true
+      );
+    }
+  })();
+
+  try {
+    await loadAllPromise;
+  } finally {
+    loadAllPromise = null;
+  }
 }
 
-// SUPABASE REALTIME: RESERVAS Y PRESUPUESTOS
+// REALTIME RELOAD
 function scheduleRealtimeReload(message) {
-  // Agrupar eventos cercanos para evitar varias recargas simultáneas
   if (realtimeReloadTimer) {
     clearTimeout(realtimeReloadTimer);
   }
 
   realtimeReloadTimer = setTimeout(async () => {
+    realtimeReloadTimer = null;
+
     try {
       await loadAll();
+
       showMessage($("#admin-msg"), message);
     } catch (error) {
-      console.error("Error al actualizar los datos en tiempo real:", error);
+      console.error(
+        "Error al actualizar los datos en tiempo real:",
+        error
+      );
+
       showMessage(
         $("#admin-msg"),
         "Se recibió un cambio, pero no se pudo actualizar el panel. Puedes usar Actualizar.",
         true
       );
-    } finally {
-      realtimeReloadTimer = null;
     }
   }, 500);
 }
 
+// SUPABASE REALTIME
 async function startReservationsRealtime() {
   if (!sb) return;
 
-  // Evitar suscripciones duplicadas
   if (reservationsChannel) {
     await sb.removeChannel(reservationsChannel);
     reservationsChannel = null;
@@ -295,7 +430,6 @@ async function startReservationsRealtime() {
   reservationsChannel = sb
     .channel("admin-realtime-reservations-quotes")
 
-    // Nueva solicitud
     .on(
       "postgres_changes",
       {
@@ -305,12 +439,11 @@ async function startReservationsRealtime() {
       },
       () => {
         scheduleRealtimeReload(
-          "Nueva solicitud recibida. La lista se ha actualizado automáticamente."
+          "Nueva solicitud recibida. Lista actualizada automáticamente."
         );
       }
     )
 
-    // Cambio de estado o modificación de una reserva
     .on(
       "postgres_changes",
       {
@@ -320,12 +453,11 @@ async function startReservationsRealtime() {
       },
       () => {
         scheduleRealtimeReload(
-          "Una reserva ha cambiado. El panel se ha actualizado automáticamente."
+          "Una reserva ha cambiado. Panel actualizado automáticamente."
         );
       }
     )
 
-    // Nuevo presupuesto
     .on(
       "postgres_changes",
       {
@@ -335,12 +467,11 @@ async function startReservationsRealtime() {
       },
       () => {
         scheduleRealtimeReload(
-          "Nuevo presupuesto recibido. El panel se ha actualizado automáticamente."
+          "Nuevo presupuesto recibido. Panel actualizado automáticamente."
         );
       }
     )
 
-    // Cambio de estado o modificación de un presupuesto
     .on(
       "postgres_changes",
       {
@@ -350,7 +481,7 @@ async function startReservationsRealtime() {
       },
       () => {
         scheduleRealtimeReload(
-          "Un presupuesto ha cambiado. El panel se ha actualizado automáticamente."
+          "Un presupuesto ha cambiado. Panel actualizado automáticamente."
         );
       }
     )
@@ -361,17 +492,22 @@ async function startReservationsRealtime() {
           $("#admin-msg"),
           "Actualización automática de reservas y presupuestos activada."
         );
-      } else if (
+      }
+
+      if (
         status === "CHANNEL_ERROR" ||
         status === "TIMED_OUT"
       ) {
         showMessage(
           $("#admin-msg"),
-          "No se pudo activar la actualización automática. Puedes seguir usando el botón Actualizar.",
+          "No se pudo activar la actualización automática. Puedes seguir usando Actualizar.",
           true
         );
 
-        console.error("Estado de Supabase Realtime:", status);
+        console.error(
+          "Estado de Supabase Realtime:",
+          status
+        );
       }
     });
 }
@@ -396,21 +532,16 @@ async function loadReservations() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    showMessage(
-      $("#admin-msg"),
-      "Error al cargar reservas: " + error.message,
-      true
-    );
-    return;
+    console.error("Error al cargar reservas:", error);
+    return false;
   }
 
   reservations = data || [];
 
-  renderReservations();
-  updateStats();
+  return true;
 }
 
-// Determinar si una solicitud ya está gestionada
+// QUOTE MANAGEMENT
 function isReservationManaged(reservation) {
   const isCompleted = reservation.status === "completed";
 
@@ -422,21 +553,31 @@ function isReservationManaged(reservation) {
   return isCompleted || hasSavedQuote;
 }
 
+// RENDER RESERVATIONS
 function renderReservations() {
   const container = $("#reservations");
+
   if (!container) return;
 
-  // Conservar qué tarjetas estaban abiertas o minimizadas
+  // Recordar el estado anterior de cada tarjeta.
   const previousOpenStates = new Map(
-    [...container.querySelectorAll("details[data-reservation-card]")].map(
-      (card) => [String(card.dataset.reservationCard), card.open]
-    )
+    [
+      ...container.querySelectorAll(
+        "details[data-reservation-card]"
+      )
+    ].map((card) => [
+      String(card.dataset.reservationCard),
+      card.open
+    ])
   );
 
   const filter = $("#filter")?.value || "all";
 
   const filtered = reservations.filter((reservation) => {
-    return filter === "all" || reservation.status === filter;
+    return (
+      filter === "all" ||
+      reservation.status === filter
+    );
   });
 
   if (!filtered.length) {
@@ -447,22 +588,32 @@ function renderReservations() {
 
   container.innerHTML = filtered.map((reservation) => {
     const id = esc(reservation.id);
-    const phone = digits(reservation.phone) || digits(WHATSAPP_NUMBER);
+
+    const phone =
+      digits(reservation.phone) ||
+      digits(WHATSAPP_NUMBER);
 
     const managed = isReservationManaged(reservation);
 
-    const shouldBeOpen = previousOpenStates.has(String(reservation.id))
-      ? previousOpenStates.get(String(reservation.id))
-      : !managed;
+    // Las solicitudes gestionadas siempre aparecen minimizadas.
+    const shouldBeOpen = managed
+      ? false
+      : previousOpenStates.has(String(reservation.id))
+        ? previousOpenStates.get(String(reservation.id))
+        : true;
 
-    const reservationLanguage = ["es", "en", "fr"].includes(reservation.language)
+    const reservationLanguage = [
+      "es",
+      "en",
+      "fr"
+    ].includes(reservation.language)
       ? reservation.language
       : "es";
 
     const whatsappMessages = {
-      es: `Hola ${reservation.customer_name || ""}, hemos recibido tu solicitud de servicio con JONAS PREMIUM. En breve nos pondremos en contacto contigo.`,
-      en: `Hello ${reservation.customer_name || ""}, we have received your service request with JONAS PREMIUM. We will be in touch with you shortly.`,
-      fr: `Bonjour ${reservation.customer_name || ""}, nous avons bien reçu votre demande de service auprès de JONAS PREMIUM. Nous vous contacterons prochainement.`
+      es: `Hola ${reservation.customer_name || ""}, hemos recibido tu solicitud de servicio con JHONAS PREMIUM. En breve nos pondremos en contacto contigo.`,
+      en: `Hello ${reservation.customer_name || ""}, we have received your service request with JHONAS PREMIUM. We will be in touch with you shortly.`,
+      fr: `Bonjour ${reservation.customer_name || ""}, nous avons bien reçu votre demande de service auprès de JHONAS PREMIUM. Nous vous contacterons prochainement.`
     };
 
     const whatsappMessage = encodeURIComponent(
@@ -481,166 +632,192 @@ function renderReservations() {
     };
 
     return `
-  <details
-    class="reservation"
-    data-reservation-card="${id}"
-    ${shouldBeOpen ? "open" : ""}
-  >
+      <details
+        class="reservation"
+        data-reservation-card="${id}"
+        ${shouldBeOpen ? "open" : ""}
+      >
+        <summary style="display:block;list-style:none;cursor:pointer;">
+          <div class="reservation-header">
+            <div>
+              <span class="reservation-label">SOLICITUD DE SERVICIO</span>
+              <h3>${esc(reservation.customer_name || "Cliente")}</h3>
 
-    <summary style="display:block;list-style:none;cursor:pointer;">
+              <p style="margin:5px 0 0;font-size:0.9em;">
+                ${esc(reservation.origin || "No indicado")}
+                →
+                ${esc(reservation.destination || "No indicado")}
+              </p>
 
-      <div class="reservation-header">
-        <div>
-          <span class="reservation-label">SOLICITUD DE SERVICIO</span>
-          <h3>${esc(reservation.customer_name || "Cliente")}</h3>
+              <small style="display:block;margin-top:5px;opacity:0.75;">
+                ${managed
+                  ? "Solicitud gestionada · Pulsa para consultar"
+                  : "Pulsa para ver los detalles"}
+              </small>
+            </div>
 
-          <p style="margin:5px 0 0;font-size:0.9em;">
-            ${esc(reservation.origin || "No indicado")}
-            →
-            ${esc(reservation.destination || "No indicado")}
-          </p>
+            <span class="status-pill status-${esc(reservation.status || "pending")}">
+              ${esc(
+                statusLabels[reservation.status] ||
+                reservation.status ||
+                "Pendiente"
+              )}
+            </span>
+          </div>
+        </summary>
 
-          <small style="display:block;margin-top:5px;opacity:0.75;">
-            ${managed ? "Solicitud gestionada · Pulsa para consultar" : "Pulsa para ver los detalles"}
-          </small>
+        <div class="reservation-route">
+          <div class="route-point">
+            <span class="route-dot origin-dot"></span>
+            <div>
+              <small>ORIGEN</small>
+              <strong>${esc(reservation.origin || "No indicado")}</strong>
+            </div>
+          </div>
+
+          <div class="route-line"></div>
+
+          <div class="route-point">
+            <span class="route-dot destination-dot"></span>
+            <div>
+              <small>DESTINO</small>
+              <strong>${esc(reservation.destination || "No indicado")}</strong>
+            </div>
+          </div>
         </div>
 
-        <span class="status-pill status-${esc(reservation.status || "pending")}">
-          ${esc(statusLabels[reservation.status] || reservation.status || "Pendiente")}
-        </span>
-      </div>
+        <div class="reservation-details">
+          <div class="detail-item">
+            <small>FECHA</small>
+            <strong>${esc(reservation.travel_date || "No indicada")}</strong>
+          </div>
 
-    </summary>
+          <div class="detail-item">
+            <small>HORA</small>
+            <strong>${esc(reservation.travel_time || "No indicada")}</strong>
+          </div>
 
-    <div class="reservation-route">
-      <div class="route-point">
-        <span class="route-dot origin-dot"></span>
-        <div>
-          <small>ORIGEN</small>
-          <strong>${esc(reservation.origin || "No indicado")}</strong>
+          <div class="detail-item">
+            <small>PASAJEROS</small>
+            <strong>${esc(reservation.passengers ?? "No indicado")}</strong>
+          </div>
+
+          <div class="detail-item">
+            <small>TELÉFONO</small>
+            <strong>${esc(reservation.phone || "No indicado")}</strong>
+          </div>
+
+          <div class="detail-item detail-email">
+            <small>CORREO ELECTRÓNICO</small>
+            <strong>${esc(reservation.email || "No indicado")}</strong>
+          </div>
         </div>
-      </div>
 
-      <div class="route-line"></div>
+        ${reservation.notes ? `
+          <div class="reservation-notes">
+            <strong>Observaciones</strong>
+            <p>${esc(reservation.notes)}</p>
+          </div>
+        ` : ""}
 
-      <div class="route-point">
-        <span class="route-dot destination-dot"></span>
-        <div>
-          <small>DESTINO</small>
-          <strong>${esc(reservation.destination || "No indicado")}</strong>
+        <div class="reservation-actions">
+          <label>
+            Estado de la solicitud
+
+            <select data-status="${id}">
+              <option value="pending" ${reservation.status === "pending" ? "selected" : ""}>Pendiente</option>
+              <option value="confirmed" ${reservation.status === "confirmed" ? "selected" : ""}>Confirmada</option>
+              <option value="completed" ${reservation.status === "completed" ? "selected" : ""}>Completada</option>
+              <option value="cancelled" ${reservation.status === "cancelled" ? "selected" : ""}>Cancelada</option>
+            </select>
+          </label>
+
+          ${whatsappUrl
+            ? `<a class="smallbtn" href="${esc(whatsappUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
+            : ""}
         </div>
-      </div>
-    </div>
 
-    <div class="reservation-details">
-      <div class="detail-item">
-        <small>FECHA</small>
-        <strong>${esc(reservation.travel_date || "No indicada")}</strong>
-      </div>
+        <div class="quote-form">
+          <h4>Preparar presupuesto</h4>
 
-      <div class="detail-item">
-        <small>HORA</small>
-        <strong>${esc(reservation.travel_time || "No indicada")}</strong>
-      </div>
+          <form data-manual-quote="${id}">
+            <label>
+              Precio (€)
+              <input
+                type="number"
+                name="total"
+                min="0.01"
+                step="0.01"
+                required
+                placeholder="Ej. 85.00"
+              >
+            </label>
 
-      <div class="detail-item">
-        <small>PASAJEROS</small>
-        <strong>${esc(reservation.passengers ?? "No indicado")}</strong>
-      </div>
+            <label>
+              Válido hasta
+              <input type="date" name="valid_until">
+            </label>
 
-      <div class="detail-item">
-        <small>TELÉFONO</small>
-        <strong>${esc(reservation.phone || "No indicado")}</strong>
-      </div>
+            <label>
+              Condiciones o detalles
+              <textarea
+                name="conditions"
+                rows="2"
+                placeholder="Detalles adicionales del presupuesto"
+              ></textarea>
+            </label>
 
-      <div class="detail-item detail-email">
-        <small>CORREO ELECTRÓNICO</small>
-        <strong>${esc(reservation.email || "No indicado")}</strong>
-      </div>
-    </div>
+            <button type="submit">Guardar y preparar presupuesto</button>
 
-    ${reservation.notes ? `
-      <div class="reservation-notes">
-        <strong>Observaciones</strong>
-        <p>${esc(reservation.notes)}</p>
-      </div>
-    ` : ""}
-
-    <div class="reservation-actions">
-      <label>
-        Estado de la solicitud
-        <select data-status="${id}">
-          <option value="pending" ${reservation.status === "pending" ? "selected" : ""}>Pendiente</option>
-          <option value="confirmed" ${reservation.status === "confirmed" ? "selected" : ""}>Confirmada</option>
-          <option value="completed" ${reservation.status === "completed" ? "selected" : ""}>Completada</option>
-          <option value="cancelled" ${reservation.status === "cancelled" ? "selected" : ""}>Cancelada</option>
-        </select>
-      </label>
-
-      ${whatsappUrl ? `<a class="smallbtn" href="${esc(whatsappUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
-    </div>
-
-    <div class="quote-form">
-      <h4>Preparar presupuesto</h4>
-
-      <form data-manual-quote="${id}">
-        <label>
-          Precio (€)
-          <input
-            type="number"
-            name="total"
-            min="0.01"
-            step="0.01"
-            required
-            placeholder="Ej. 85.00"
-          >
-        </label>
-
-        <label>
-          Válido hasta
-          <input type="date" name="valid_until">
-        </label>
-
-        <label>
-          Condiciones o detalles
-          <textarea name="conditions" rows="2" placeholder="Detalles adicionales del presupuesto"></textarea>
-        </label>
-
-        <button type="submit">Guardar y preparar presupuesto</button>
-        <p class="notice quote-message" data-quote-msg="${id}" role="status"></p>
-      </form>
-    </div>
-
-  </details>
-`;
+            <p
+              class="notice quote-message"
+              data-quote-msg="${id}"
+              role="status"
+            ></p>
+          </form>
+        </div>
+      </details>
+    `;
   }).join("");
 
+  // CHANGE RESERVATION STATUS
   container.querySelectorAll("[data-status]").forEach((select) => {
     select.addEventListener("change", async () => {
       const id = select.dataset.status;
       const newStatus = select.value;
 
-      const { error } = await sb
-        .from("reservations")
-        .update({ status: newStatus })
-        .eq("id", id);
+      select.disabled = true;
 
-      if (error) {
+      try {
+        const { error } = await sb
+          .from("reservations")
+          .update({ status: newStatus })
+          .eq("id", id);
+
+        if (error) throw error;
+
+        await loadAll();
+
+        showMessage(
+          $("#admin-msg"),
+          "Estado de la reserva actualizado."
+        );
+
+      } catch (error) {
         showMessage(
           $("#admin-msg"),
           "No se pudo actualizar el estado: " + error.message,
           true
         );
-        return;
+
+        await loadAll();
+      } finally {
+        select.disabled = false;
       }
-
-      showMessage($("#admin-msg"), "Estado de la reserva actualizado.");
-
-      await loadReservations();
-      updateStats();
     });
   });
 
+  // MANUAL QUOTES
   container.querySelectorAll("[data-manual-quote]").forEach((form) => {
     form.addEventListener("submit", handleManualQuote);
   });
@@ -654,21 +831,30 @@ async function handleManualQuote(event) {
   const reservationId = form.dataset.manualQuote;
 
   const reservation = reservations.find(
-    (item) => String(item.id) === String(reservationId)
+    (item) =>
+      String(item.id) === String(reservationId)
   );
 
   const messageElement = form.querySelector("[data-quote-msg]");
   const submitButton = form.querySelector('button[type="submit"]');
 
   if (!reservation) {
-    showMessage(messageElement, "No se encontró la reserva.", true);
+    showMessage(
+      messageElement,
+      "No se encontró la reserva.",
+      true
+    );
     return;
   }
 
   const total = Number(form.elements.total.value);
 
   if (!Number.isFinite(total) || total <= 0) {
-    showMessage(messageElement, "Introduce un precio válido.", true);
+    showMessage(
+      messageElement,
+      "Introduce un precio válido.",
+      true
+    );
     return;
   }
 
@@ -676,9 +862,18 @@ async function handleManualQuote(event) {
   let validUntil = null;
 
   if (validUntilValue) {
-    validUntil = new Date(
-      `${validUntilValue}T23:59:59`
-    ).toISOString();
+    const date = new Date(`${validUntilValue}T23:59:59`);
+
+    if (Number.isNaN(date.getTime())) {
+      showMessage(
+        messageElement,
+        "La fecha de validez no es correcta.",
+        true
+      );
+      return;
+    }
+
+    validUntil = date.toISOString();
   }
 
   const conditions = form.elements.conditions.value.trim();
@@ -708,9 +903,12 @@ async function handleManualQuote(event) {
     updated_at: new Date().toISOString()
   };
 
-  submitButton.disabled = true;
+  if (submitButton) submitButton.disabled = true;
 
-  showMessage(messageElement, "Guardando presupuesto...");
+  showMessage(
+    messageElement,
+    "Guardando presupuesto..."
+  );
 
   try {
     const { error } = await sb
@@ -721,14 +919,12 @@ async function handleManualQuote(event) {
 
     form.reset();
 
+    await loadAll();
+
     showMessage(
-      messageElement,
+      $("#admin-msg"),
       "Presupuesto guardado correctamente. Puedes consultarlo en la pestaña Presupuestos."
     );
-
-    await loadQuotes();
-    renderReservations();
-    updateStats();
 
   } catch (error) {
     showMessage(
@@ -737,14 +933,15 @@ async function handleManualQuote(event) {
       true
     );
   } finally {
-    submitButton.disabled = false;
+    if (submitButton) submitButton.disabled = false;
   }
 }
 
 // QUOTE HISTORY
 async function loadQuotes() {
   const container = $("#quotes-list");
-  if (!container) return;
+
+  if (!container) return true;
 
   const { data, error } = await sb
     .from("quotes")
@@ -753,20 +950,24 @@ async function loadQuotes() {
 
   if (error) {
     quotes = [];
-    updateStats();
 
     container.innerHTML =
       `<div class="empty">Error al cargar presupuestos: ${esc(error.message)}</div>`;
 
-    return;
+    updateStats();
+
+    return false;
   }
 
   quotes = data || [];
-  updateStats();
 
-  const reservationIds = [...new Set(
-    quotes.map((quote) => quote.reservation_id).filter(Boolean)
-  )];
+  const reservationIds = [
+    ...new Set(
+      quotes
+        .map((quote) => quote.reservation_id)
+        .filter(Boolean)
+    )
+  ];
 
   let relatedReservations = [];
 
@@ -779,7 +980,8 @@ async function loadQuotes() {
     if (result.error) {
       container.innerHTML =
         `<div class="empty">Error al cargar los datos de las reservas: ${esc(result.error.message)}</div>`;
-      return;
+
+      return false;
     }
 
     relatedReservations = result.data || [];
@@ -793,6 +995,7 @@ async function loadQuotes() {
   );
 
   const quoteIds = quotes.map((quote) => quote.id);
+
   let messages = [];
 
   if (quoteIds.length) {
@@ -805,7 +1008,8 @@ async function loadQuotes() {
     if (result.error) {
       container.innerHTML =
         `<div class="empty">Error al cargar el historial de mensajes: ${esc(result.error.message)}</div>`;
-      return;
+
+      return false;
     }
 
     messages = result.data || [];
@@ -815,8 +1019,9 @@ async function loadQuotes() {
     container.innerHTML =
       '<div class="empty">Todavía no hay presupuestos preparados.</div>';
 
-    renderReservations();
-    return;
+    updateStats();
+
+    return true;
   }
 
   container.innerHTML = quotes.map((quote) => {
@@ -826,150 +1031,197 @@ async function loadQuotes() {
     const quoteId = esc(quote.id);
 
     const quoteMessages = messages.filter(
-      (message) => String(message.quote_id) === String(quote.id)
+      (message) =>
+        String(message.quote_id) === String(quote.id)
     );
 
     return `
-  <article class="data-card quote-card">
+      <article class="data-card quote-card">
 
-    <div class="quote-card-header">
-      <div>
-        <span class="reservation-label">PRESUPUESTO DE SERVICIO</span>
-        <h3>${esc(reservation.customer_name || "Cliente")}</h3>
-      </div>
+        <div class="quote-card-header">
+          <div>
+            <span class="reservation-label">PRESUPUESTO DE SERVICIO</span>
+            <h3>${esc(reservation.customer_name || "Cliente")}</h3>
+          </div>
 
-      <span class="quote-price">
-        ${esc(money(quote.total, quote.currency || "EUR"))}
-      </span>
-    </div>
+          <span class="quote-price">
+            ${esc(money(quote.total, quote.currency || "EUR"))}
+          </span>
+        </div>
 
-    <div class="quote-route">
-      <strong>${esc(reservation.origin || "—")}</strong>
-      <span>→</span>
-      <strong>${esc(reservation.destination || "—")}</strong>
-    </div>
+        <div class="quote-route">
+          <strong>${esc(reservation.origin || "—")}</strong>
+          <span>→</span>
+          <strong>${esc(reservation.destination || "—")}</strong>
+        </div>
 
-    <div class="reservation-details quote-details">
+        <div class="reservation-details quote-details">
 
-      <div class="detail-item">
-        <small>FECHA DEL SERVICIO</small>
-        <strong>${esc(reservation.travel_date || "—")}</strong>
-      </div>
+          <div class="detail-item">
+            <small>FECHA DEL SERVICIO</small>
+            <strong>${esc(reservation.travel_date || "—")}</strong>
+          </div>
 
-      <div class="detail-item">
-        <small>HORA</small>
-        <strong>${esc(reservation.travel_time || "—")}</strong>
-      </div>
+          <div class="detail-item">
+            <small>HORA</small>
+            <strong>${esc(reservation.travel_time || "—")}</strong>
+          </div>
 
-      <div class="detail-item">
-        <small>FECHA DE CREACIÓN</small>
-        <strong>${esc(quote.created_at ? new Date(quote.created_at).toLocaleString("es-ES") : "—")}</strong>
-      </div>
+          <div class="detail-item">
+            <small>FECHA DE CREACIÓN</small>
+            <strong>${esc(
+              quote.created_at
+                ? new Date(quote.created_at).toLocaleString("es-ES")
+                : "—"
+            )}</strong>
+          </div>
 
-      <div class="detail-item">
-        <small>VÁLIDO HASTA</small>
-        <strong>${esc(quote.valid_until ? new Date(quote.valid_until).toLocaleDateString("es-ES") : "Sin fecha límite")}</strong>
-      </div>
+          <div class="detail-item">
+            <small>VÁLIDO HASTA</small>
+            <strong>${esc(
+              quote.valid_until
+                ? new Date(quote.valid_until).toLocaleDateString("es-ES")
+                : "Sin fecha límite"
+            )}</strong>
+          </div>
 
-    </div>
+        </div>
 
-    ${quote.conditions ? `
-      <div class="reservation-notes">
-        <strong>Condiciones del presupuesto</strong>
-        <p>${esc(quote.conditions)}</p>
-      </div>
-    ` : ""}
+        ${quote.conditions ? `
+          <div class="reservation-notes">
+            <strong>Condiciones del presupuesto</strong>
+            <p>${esc(quote.conditions)}</p>
+          </div>
+        ` : ""}
 
-    <div class="quote-status-section">
-      <label>
-        Estado del presupuesto
+        <div class="quote-status-section">
+          <label>
+            Estado del presupuesto
 
-        <select data-quote-status="${quoteId}">
-          <option value="prepared" ${quote.status === "prepared" ? "selected" : ""}>Preparado</option>
-          <option value="sent" ${quote.status === "sent" ? "selected" : ""}>Enviado</option>
-          <option value="accepted" ${quote.status === "accepted" ? "selected" : ""}>Aceptado</option>
-          <option value="rejected" ${quote.status === "rejected" ? "selected" : ""}>Rechazado</option>
-          <option value="expired" ${quote.status === "expired" ? "selected" : ""}>Caducado</option>
-        </select>
-      </label>
-    </div>
+            <select data-quote-status="${quoteId}">
+              <option value="prepared" ${quote.status === "prepared" ? "selected" : ""}>Preparado</option>
+              <option value="sent" ${quote.status === "sent" ? "selected" : ""}>Enviado</option>
+              <option value="accepted" ${quote.status === "accepted" ? "selected" : ""}>Aceptado</option>
+              <option value="rejected" ${quote.status === "rejected" ? "selected" : ""}>Rechazado</option>
+              <option value="expired" ${quote.status === "expired" ? "selected" : ""}>Caducado</option>
+            </select>
+          </label>
+        </div>
 
-    <div class="quote-actions">
-      <button type="button" class="smallbtn" data-whatsapp-quote="${quoteId}">
-        Preparar WhatsApp
-      </button>
+        <div class="quote-actions">
+          <button
+            type="button"
+            class="smallbtn"
+            data-whatsapp-quote="${quoteId}"
+          >
+            Preparar WhatsApp
+          </button>
 
-      <button type="button" class="smallbtn" data-email-quote="${quoteId}" ${reservation.email ? "" : "disabled"}>
-        Preparar correo
-      </button>
-    </div>
+          <button
+            type="button"
+            class="smallbtn"
+            data-email-quote="${quoteId}"
+            ${reservation.email ? "" : "disabled"}
+          >
+            Preparar correo
+          </button>
+        </div>
 
-    <div class="quote-message quote-history">
-      <strong>Historial de mensajes</strong>
+        <div class="quote-message quote-history">
+          <strong>Historial de mensajes</strong>
 
-      ${
-        quoteMessages.length
-          ? quoteMessages.map((message) => `
-            <p>
-              ${esc(message.channel === "whatsapp" ? "WhatsApp" : "Correo")}
-              · ${esc(message.status || "—")}
-              · ${esc(message.created_at ? new Date(message.created_at).toLocaleString("es-ES") : "—")}
-            </p>
-          `).join("")
-          : "<p>Sin mensajes preparados.</p>"
-      }
+          ${
+            quoteMessages.length
+              ? quoteMessages.map((message) => `
+                <p>
+                  ${esc(
+                    message.channel === "whatsapp"
+                      ? "WhatsApp"
+                      : "Correo"
+                  )}
+                  · ${esc(message.status || "—")}
+                  · ${esc(
+                    message.created_at
+                      ? new Date(message.created_at).toLocaleString("es-ES")
+                      : "—"
+                  )}
+                </p>
+              `).join("")
+              : "<p>Sin mensajes preparados.</p>"
+          }
 
-      <p class="notice">
-        El historial registra la preparación y apertura del mensaje, no confirma que se haya enviado.
-      </p>
-    </div>
+          <p class="notice">
+            El historial registra la preparación y apertura del mensaje, no confirma que se haya enviado.
+          </p>
+        </div>
 
-  </article>
-`;
+      </article>
+    `;
   }).join("");
 
-  // Actualizar las tarjetas de solicitudes con los presupuestos cargados
-  renderReservations();
+  updateStats();
 
+  // CHANGE QUOTE STATUS
   container.querySelectorAll("[data-quote-status]").forEach((select) => {
     select.addEventListener("change", async () => {
       const id = select.dataset.quoteStatus;
+      const newStatus = select.value;
 
-      const { error } = await sb
-        .from("quotes")
-        .update({
-          status: select.value,
-          updated_at: new Date().toISOString()
-        })
-        .eq("id", id);
+      select.disabled = true;
 
-      if (error) {
+      try {
+        const { error } = await sb
+          .from("quotes")
+          .update({
+            status: newStatus,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", id);
+
+        if (error) throw error;
+
+        await loadAll();
+
+        showMessage(
+          $("#admin-msg"),
+          "Estado del presupuesto actualizado."
+        );
+
+      } catch (error) {
         showMessage(
           $("#admin-msg"),
           "No se pudo actualizar el presupuesto: " + error.message,
           true
         );
-        return;
+
+        await loadAll();
+      } finally {
+        select.disabled = false;
       }
-
-      showMessage($("#admin-msg"), "Estado del presupuesto actualizado.");
-
-      await loadQuotes();
-      updateStats();
     });
   });
 
+  // PREPARE WHATSAPP
   container.querySelectorAll("[data-whatsapp-quote]").forEach((button) => {
     button.addEventListener("click", () => {
-      openQuoteMessage(button.dataset.whatsappQuote, "whatsapp");
+      openQuoteMessage(
+        button.dataset.whatsappQuote,
+        "whatsapp"
+      );
     });
   });
 
+  // PREPARE EMAIL
   container.querySelectorAll("[data-email-quote]").forEach((button) => {
     button.addEventListener("click", () => {
-      openQuoteMessage(button.dataset.emailQuote, "email");
+      openQuoteMessage(
+        button.dataset.emailQuote,
+        "email"
+      );
     });
   });
+
+  return true;
 }
 
 // PREPARE WHATSAPP OR EMAIL MESSAGE
@@ -995,7 +1247,11 @@ async function openQuoteMessage(quoteId, channel) {
     return;
   }
 
-  const language = ["es", "en", "fr"].includes(reservation.language)
+  const language = [
+    "es",
+    "en",
+    "fr"
+  ].includes(reservation.language)
     ? reservation.language
     : "es";
 
@@ -1007,9 +1263,9 @@ async function openQuoteMessage(quoteId, channel) {
 
   const translations = {
     es: {
-      subject: "Presupuesto JONAS PREMIUM",
+      subject: "Presupuesto JHONAS PREMIUM",
       greeting: `Hola ${reservation.customer_name || ""},`,
-      thanks: "Gracias por contactar con JONAS PREMIUM.",
+      thanks: "Gracias por contactar con JHONAS PREMIUM.",
       route: "Trayecto",
       date: "Fecha",
       time: "Hora",
@@ -1021,9 +1277,9 @@ async function openQuoteMessage(quoteId, channel) {
       prompt: "Puedes revisar y modificar el mensaje antes de abrirlo:"
     },
     en: {
-      subject: "JONAS PREMIUM quotation",
+      subject: "JHONAS PREMIUM quotation",
       greeting: `Hello ${reservation.customer_name || ""},`,
-      thanks: "Thank you for contacting JONAS PREMIUM.",
+      thanks: "Thank you for contacting JHONAS PREMIUM.",
       route: "Journey",
       date: "Date",
       time: "Time",
@@ -1035,9 +1291,9 @@ async function openQuoteMessage(quoteId, channel) {
       prompt: "You can review and edit the message before opening it:"
     },
     fr: {
-      subject: "Devis JONAS PREMIUM",
+      subject: "Devis JHONAS PREMIUM",
       greeting: `Bonjour ${reservation.customer_name || ""},`,
-      thanks: "Merci d'avoir contacté JONAS PREMIUM.",
+      thanks: "Merci d'avoir contacté JHONAS PREMIUM.",
       route: "Trajet",
       date: "Date",
       time: "Heure",
@@ -1052,10 +1308,13 @@ async function openQuoteMessage(quoteId, channel) {
 
   const text = translations[language];
 
-  const formattedTotal = new Intl.NumberFormat(locales[language], {
-    style: "currency",
-    currency: quote.currency || "EUR"
-  }).format(Number(quote.total || 0));
+  const formattedTotal = new Intl.NumberFormat(
+    locales[language],
+    {
+      style: "currency",
+      currency: quote.currency || "EUR"
+    }
+  ).format(Number(quote.total || 0));
 
   const lines = [
     text.greeting,
@@ -1070,13 +1329,18 @@ async function openQuoteMessage(quoteId, channel) {
   ];
 
   if (quote.conditions) {
-    lines.push("", `${text.conditions}: ${quote.conditions}`);
+    lines.push(
+      "",
+      `${text.conditions}: ${quote.conditions}`
+    );
   }
 
   if (quote.valid_until) {
     lines.push(
       "",
-      `${text.validUntil}: ${new Date(quote.valid_until).toLocaleDateString(locales[language])}`
+      `${text.validUntil}: ${new Date(
+        quote.valid_until
+      ).toLocaleDateString(locales[language])}`
     );
   }
 
@@ -1084,13 +1348,16 @@ async function openQuoteMessage(quoteId, channel) {
     "",
     text.closing,
     "",
-    "JONAS PREMIUM",
+    "JHONAS PREMIUM",
     text.brand
   );
 
   const defaultMessage = lines.join("\n");
 
-  const body = prompt(text.prompt, defaultMessage);
+  const body = prompt(
+    text.prompt,
+    defaultMessage
+  );
 
   if (body === null) return;
 
@@ -1100,7 +1367,9 @@ async function openQuoteMessage(quoteId, channel) {
   let recipient = "";
 
   if (channel === "whatsapp") {
-    recipient = digits(reservation.phone) || digits(WHATSAPP_NUMBER);
+    recipient =
+      digits(reservation.phone) ||
+      digits(WHATSAPP_NUMBER);
 
     if (!recipient) {
       showMessage(
@@ -1125,10 +1394,17 @@ async function openQuoteMessage(quoteId, channel) {
       return;
     }
 
-    url = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    url =
+      `mailto:${encodeURIComponent(recipient)}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
   }
 
-  window.open(url, "_blank", "noopener,noreferrer");
+  window.open(
+    url,
+    "_blank",
+    "noopener,noreferrer"
+  );
 
   const { error: logError } = await sb
     .from("quote_messages")
@@ -1164,6 +1440,7 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT" || !session) {
       void stopReservationsRealtime();
+
       loginPanel?.classList.remove("hidden");
       dashboard?.classList.add("hidden");
     }
