@@ -1326,6 +1326,74 @@
     </div>
   </section>
 
+  
+  <!-- VERIFICACIÓN MFA -->
+  <section class="login-screen hidden" id="mfa-panel">
+    <div class="login-card">
+
+      <div class="login-brand">
+        <img
+          class="brand-logo"
+          src="./assets/brand/jhonas-premium-logo.svg"
+          alt="JHONAS PREMIUM - Transporte ejecutivo">
+      </div>
+
+      <div class="eyebrow">VERIFICACIÓN DE SEGURIDAD</div>
+      <h1 id="mfa-title">Verificación en dos pasos</h1>
+      <p id="mfa-description">
+        Introduce el código de seis cifras de Google Authenticator.
+      </p>
+
+      <!-- QR para vincular Google Authenticator por primera vez -->
+      <div id="mfa-enrollment" class="hidden">
+        <p>Escanea este código QR desde Google Authenticator para vincular tu cuenta.</p>
+
+        <img
+          id="mfa-qr"
+          class="mfa-qr"
+          alt="Código QR para configurar la autenticación">
+
+        <p id="mfa-manual-label">
+          Si no puedes escanearlo, introduce manualmente esta clave en la aplicación:
+        </p>
+
+        <code id="mfa-secret" class="mfa-secret"></code>
+
+        <p class="login-message">
+          No compartas el QR ni la clave secreta con nadie.
+        </p>
+      </div>
+
+      <!-- Código de verificación -->
+      <form id="mfa-form">
+        <label>
+          Código de autenticación
+          <input
+            id="mfa-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+            placeholder="000000">
+        </label>
+
+        <button class="primary-btn" id="mfa-submit" type="submit">
+          Verificar código
+        </button>
+
+        <p class="login-message" id="mfa-msg" role="status"></p>
+      </form>
+
+      <button type="button" class="logout-btn" id="mfa-logout">
+        Cancelar y cerrar sesión
+      </button>
+
+    </div>
+  </section>
+
+
   <!-- DASHBOARD -->
   <div class="app-shell hidden" id="dashboard">
 
