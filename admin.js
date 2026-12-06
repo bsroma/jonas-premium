@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   SUPABASE_URL,
@@ -309,13 +308,9 @@ async function initialize() {
       loginPanel?.classList.add("hidden");
       dashboard?.classList.remove("hidden");
 
-      // Cargar primero los datos del panel.
       await loadAll();
-
-      // Activar actualización automática.
       await startReservationsRealtime();
 
-      // Las notificaciones no deben bloquear la carga del panel.
       void setupAdminNotifications(session.user.id);
 
     } catch (error) {
@@ -340,7 +335,6 @@ async function initialize() {
 async function loadAll() {
   if (!sb) return;
 
-  // Evitar varias cargas simultáneas.
   if (loadAllPromise) {
     return loadAllPromise;
   }
@@ -559,7 +553,6 @@ function renderReservations() {
 
   if (!container) return;
 
-  // Recordar el estado anterior de cada tarjeta.
   const previousOpenStates = new Map(
     [
       ...container.querySelectorAll(
@@ -595,7 +588,6 @@ function renderReservations() {
 
     const managed = isReservationManaged(reservation);
 
-    // Las solicitudes gestionadas siempre aparecen minimizadas.
     const shouldBeOpen = managed
       ? false
       : previousOpenStates.has(String(reservation.id))
@@ -1170,27 +1162,80 @@ async function loadQuotes() {
       select.disabled = true;
 
       try {
-        const { error } = await sb
+        // Guardar primero el estado del presupuesto.
+        const { data: updatedQuote, error: quoteError } = await sb
           .from("quotes")
           .update({
             status: newStatus,
             updated_at: new Date().toISOString()
           })
-          .eq("id", id);
+          .eq("id", id)
+          .select("id, reservation_id, status")
+          .maybeSingle();
 
-        if (error) throw error;
+        if (quoteError) throw quoteError;
+        if (!updatedQuote) {
+          throw new Error("No se encontró el presupuesto que intentas actualizar.");
+        }
+
+        // Al aceptar el presupuesto, confirmar la solicitud vinculada
+        // siempre que todavía esté pendiente.
+        if (newStatus === "accepted") {
+          if (!updatedQuote.reservation_id) {
+            throw new Error(
+              "El presupuesto se aceptó, pero no tiene una solicitud vinculada."
+            );
+          }
+
+          const { data: relatedReservation, error: reservationReadError } = await sb
+            .from("reservations")
+            .select("id, status")
+            .eq("id", updatedQuote.reservation_id)
+            .maybeSingle();
+
+          if (reservationReadError) throw reservationReadError;
+          if (!relatedReservation) {
+            throw new Error(
+              "El presupuesto se aceptó, pero no se encontró su solicitud vinculada."
+            );
+          }
+
+          // No sobrescribir solicitudes ya completadas o canceladas.
+          if (relatedReservation.status === "pending") {
+            const { data: confirmedReservation, error: reservationUpdateError } =
+              await sb
+                .from("reservations")
+                .update({ status: "confirmed" })
+                .eq("id", relatedReservation.id)
+                .eq("status", "pending")
+                .select("id, status")
+                .maybeSingle();
+
+            if (reservationUpdateError) throw reservationUpdateError;
+
+            if (!confirmedReservation) {
+              throw new Error(
+                "El presupuesto se aceptó, pero la solicitud no pudo pasar a Confirmada. Actualiza el panel y comprueba su estado."
+              );
+            }
+          }
+        }
 
         await loadAll();
 
         showMessage(
           $("#admin-msg"),
-          "Estado del presupuesto actualizado."
+          newStatus === "accepted"
+            ? "Presupuesto aceptado. La solicitud vinculada se ha confirmado si estaba pendiente."
+            : "Estado del presupuesto actualizado."
         );
 
       } catch (error) {
+        console.error("Error al actualizar el estado del presupuesto:", error);
+
         showMessage(
           $("#admin-msg"),
-          "No se pudo actualizar el presupuesto: " + error.message,
+          "No se pudo completar la actualización: " + error.message,
           true
         );
 
