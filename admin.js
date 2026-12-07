@@ -189,7 +189,7 @@ async function showMfaPanel(session) {
   const mfaPanel = $("#mfa-panel");
   const title = $("#mfa-title");
   const description = $("#mfa-description");
-  const qrContainer = $("#mfa-qr-container");
+  const qrContainer = $("#mfa-enrollment");
   const qrImage = $("#mfa-qr");
   const secretElement = $("#mfa-secret");
   const codeInput = $("#mfa-code");
