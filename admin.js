@@ -247,16 +247,40 @@ async function showMfaPanel(session) {
 
   // Eliminar factores anteriores que quedaron sin verificar.
   const unverifiedFactors = (data.totp || []).filter(
-    (factor) => factor.status !== "verified"
-  );
+  (factor) => factor.status !== "verified"
+);
 
-  for (const factor of unverifiedFactors) {
-    const { error: removeError } = await sb.auth.mfa.unenroll({
-      factorId: factor.id
+if (unverifiedFactors.length > 0) {
+  const factor = unverifiedFactors[0];
+
+  mfaFactorId = factor.id;
+  mfaChallengeId = null;
+  mfaMode = "enroll";
+
+  const { data: challenge, error: challengeError } =
+    await sb.auth.mfa.challenge({
+      factorId: mfaFactorId
     });
 
-    if (removeError) throw removeError;
+  if (challengeError) throw challengeError;
+
+  mfaChallengeId = challenge.id;
+
+  if (title) title.textContent = "Configura Google Authenticator";
+
+  if (description) {
+    description.textContent =
+      "Utiliza la configuración pendiente de Google Authenticator e introduce el código de seis cifras.";
   }
+
+  showMessage(
+    $("#mfa-msg"),
+    "Hay una configuración pendiente. Vamos a verificarla."
+  );
+
+  codeInput?.focus();
+  return;
+}
 
   // No existe un autenticador verificado: iniciar inscripción.
   const { data: enrollment, error: enrollmentError } =
