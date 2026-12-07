@@ -41,6 +41,11 @@ const ONESIGNAL_APP_ID = "b3e5eff5-19cf-40d7-b54a-a561253a2941";
 
 let oneSignalInitialized = false;
 
+// MFA - GOOGLE AUTHENTICATOR
+let mfaFactorId = null;
+let mfaChallengeId = null;
+let mfaMode = null;
+
 const ready = Boolean(
   SUPABASE_URL &&
   SUPABASE_ANON_KEY &&
@@ -178,6 +183,211 @@ document.querySelectorAll("[data-tab]").forEach((button) => {
   });
 });
 
+
+// MFA - MOSTRAR PANTALLA DE VERIFICACIÓN
+async function showMfaPanel(session) {
+  const mfaPanel = $("#mfa-panel");
+  const title = $("#mfa-title");
+  const description = $("#mfa-description");
+  const qrContainer = $("#mfa-qr-container");
+  const qrImage = $("#mfa-qr");
+  const secretElement = $("#mfa-secret");
+  const codeInput = $("#mfa-code");
+
+  if (!session || !mfaPanel) {
+    throw new Error("No se encontró la pantalla de verificación MFA.");
+  }
+
+  loginPanel?.classList.add("hidden");
+  dashboard?.classList.add("hidden");
+  mfaPanel.classList.remove("hidden");
+
+  if (qrContainer) qrContainer.classList.add("hidden");
+  if (qrImage) qrImage.removeAttribute("src");
+  if (secretElement) secretElement.textContent = "";
+  if (codeInput) codeInput.value = "";
+
+  showMessage($("#mfa-msg"), "Preparando autenticación segura...");
+
+  const { data, error } = await sb.auth.mfa.listFactors();
+
+  if (error) throw error;
+
+  const verifiedFactors = (data.totp || []).filter(
+    (factor) => factor.status === "verified"
+  );
+
+  if (verifiedFactors.length) {
+    // Ya existe un autenticador registrado.
+    const factor = verifiedFactors[0];
+
+    mfaFactorId = factor.id;
+    mfaMode = "verify";
+
+    if (title) title.textContent = "Verificación de seguridad";
+    if (description) {
+      description.textContent =
+        "Introduce el código de seis dígitos de Google Authenticator.";
+    }
+
+    const { data: challenge, error: challengeError } =
+      await sb.auth.mfa.challenge({
+        factorId: mfaFactorId
+      });
+
+    if (challengeError) throw challengeError;
+
+    mfaChallengeId = challenge.id;
+
+    showMessage($("#mfa-msg"), "Introduce el código de tu aplicación.");
+    codeInput?.focus();
+
+    return;
+  }
+
+  // Eliminar factores anteriores que quedaron sin verificar.
+  const unverifiedFactors = (data.totp || []).filter(
+    (factor) => factor.status !== "verified"
+  );
+
+  for (const factor of unverifiedFactors) {
+    const { error: removeError } = await sb.auth.mfa.unenroll({
+      factorId: factor.id
+    });
+
+    if (removeError) throw removeError;
+  }
+
+  // No existe un autenticador verificado: iniciar inscripción.
+  const { data: enrollment, error: enrollmentError } =
+    await sb.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "JHONAS PREMIUM Admin"
+    });
+
+  if (enrollmentError) throw enrollmentError;
+
+  mfaFactorId = enrollment.id;
+  mfaChallengeId = null;
+  mfaMode = "enroll";
+
+  if (title) title.textContent = "Configura Google Authenticator";
+
+  if (description) {
+    description.textContent =
+      "Escanea el código QR con Google Authenticator y después introduce el código de seis dígitos.";
+  }
+
+  if (qrImage && enrollment.totp?.qr_code) {
+    const qr = enrollment.totp.qr_code;
+
+    qrImage.src = qr.startsWith("data:")
+      ? qr
+      : `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(qr)}`;
+  }
+
+  if (secretElement) {
+    secretElement.textContent = enrollment.totp?.secret || "";
+  }
+
+  qrContainer?.classList.remove("hidden");
+
+  showMessage(
+    $("#mfa-msg"),
+    "Escanea el QR y escribe el código que aparece en tu aplicación."
+  );
+
+  codeInput?.focus();
+}
+
+// MFA - VALIDAR CÓDIGO
+$("#mfa-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!sb || !mfaFactorId || !mfaMode) return;
+
+  const codeInput = $("#mfa-code");
+  const submitButton = $("#mfa-submit");
+  const code = codeInput?.value.trim() || "";
+
+  if (!/^\d{6}$/.test(code)) {
+    showMessage(
+      $("#mfa-msg"),
+      "Introduce un código válido de seis dígitos.",
+      true
+    );
+    return;
+  }
+
+  if (submitButton) submitButton.disabled = true;
+
+  showMessage($("#mfa-msg"), "Verificando código...");
+
+  try {
+    // En el primer registro, generar el desafío ahora.
+    if (mfaMode === "enroll" && !mfaChallengeId) {
+      const { data: challenge, error: challengeError } =
+        await sb.auth.mfa.challenge({
+          factorId: mfaFactorId
+        });
+
+      if (challengeError) throw challengeError;
+
+      mfaChallengeId = challenge.id;
+    }
+
+    const { error: verifyError } = await sb.auth.mfa.verify({
+      factorId: mfaFactorId,
+      challengeId: mfaChallengeId,
+      code
+    });
+
+    if (verifyError) throw verifyError;
+
+    // Limpiar datos temporales del registro.
+    mfaFactorId = null;
+    mfaChallengeId = null;
+    mfaMode = null;
+
+    const qrImage = $("#mfa-qr");
+    const secretElement = $("#mfa-secret");
+
+    if (qrImage) qrImage.removeAttribute("src");
+    if (secretElement) secretElement.textContent = "";
+
+    await initialize();
+
+  } catch (error) {
+    console.error("Error en la verificación MFA:", error);
+
+    showMessage(
+      $("#mfa-msg"),
+      "No se pudo verificar el código. Comprueba que sea el actual e inténtalo de nuevo. " +
+      (error.message || ""),
+      true
+    );
+
+    if (mfaMode === "verify") {
+      // Renovar el desafío para el siguiente intento.
+      try {
+        const { data: challenge, error: challengeError } =
+          await sb.auth.mfa.challenge({
+            factorId: mfaFactorId
+          });
+
+        if (challengeError) throw challengeError;
+
+        mfaChallengeId = challenge.id;
+      } catch (challengeError) {
+        console.error("No se pudo renovar el desafío MFA:", challengeError);
+      }
+    }
+
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+});
+
 // LOGIN
 $("#login-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -262,6 +472,8 @@ $("#filter")?.addEventListener("change", () => {
 });
 
 // ADMIN INITIALIZATION
+
+// ADMIN INITIALIZATION
 async function initialize() {
   if (!sb) return;
 
@@ -280,32 +492,68 @@ async function initialize() {
 
       if (!session) {
         loginPanel?.classList.remove("hidden");
+        $("#mfa-panel")?.classList.add("hidden");
         dashboard?.classList.add("hidden");
         return;
       }
 
+      // Comprobar que la cuenta tiene un segundo factor verificado.
+      const { data: factorData, error: factorError } =
+        await sb.auth.mfa.listFactors();
+
+      if (factorError) throw factorError;
+
+      const verifiedFactors = (factorData.totp || []).filter(
+        (factor) => factor.status === "verified"
+      );
+
+      // Si no hay autenticador registrado, solicitar su configuración.
+      if (!verifiedFactors.length) {
+        await showMfaPanel(session);
+        return;
+      }
+
+      // Comprobar el nivel de autenticación de la sesión.
+      const { data: assurance, error: assuranceError } =
+        await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (assuranceError) throw assuranceError;
+
+      // No permitir entrar al panel sin autenticación AAL2.
+      if (assurance.currentLevel !== "aal2") {
+        await showMfaPanel(session);
+        return;
+      }
+
+      // Verificar que la cuenta pertenece a un administrador.
       const { data: admin, error: adminError } = await sb
         .from("admin_users")
         .select("user_id")
         .eq("user_id", session.user.id)
         .maybeSingle();
 
-      if (adminError || !admin) {
+      if (adminError) throw adminError;
+
+      if (!admin) {
         showMessage(
           loginMessage,
           "Esta cuenta no tiene permisos de administrador.",
           true
         );
 
+        await logoutOneSignal();
         await sb.auth.signOut();
 
         loginPanel?.classList.remove("hidden");
+        $("#mfa-panel")?.classList.add("hidden");
         dashboard?.classList.add("hidden");
 
         return;
       }
 
+      // Acceso autorizado: mostrar el panel.
       loginPanel?.classList.add("hidden");
+      $("#mfa-panel")?.classList.add("hidden");
       dashboard?.classList.remove("hidden");
 
       await loadAll();
@@ -317,8 +565,10 @@ async function initialize() {
       console.error("Error al inicializar el panel:", error);
 
       showMessage(
-        loginMessage,
-        "No se pudo inicializar el panel. Comprueba tu conexión e inténtalo de nuevo.",
+        $("#mfa-panel")?.classList.contains("hidden")
+          ? loginMessage
+          : $("#mfa-msg"),
+        "No se pudo inicializar el panel: " + error.message,
         true
       );
     }
