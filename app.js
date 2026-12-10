@@ -97,12 +97,12 @@ const ready =
   typeof SUPABASE_URL === "string" &&
   SUPABASE_URL.startsWith("https://") &&
   !SUPABASE_URL.includes("TU-PROYECTO") &&
-  typeof SUPABASE_ANON_KEY === "string" &&
-  SUPABASE_ANON_KEY.length > 20 &&
-  !SUPABASE_ANON_KEY.includes("TU_CLAVE");
+  typeof SUPABASE_PUBLISHABLE_KEY === "string" &&
+  SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+  !SUPABASE_PUBLISHABLE_KEY.includes("TU_CLAVE");
 
 const supabase = ready
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
   : null;
 
 if (message) {
