@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   SUPABASE_URL,
-  SUPABASE_ANON_KEY,
+  SUPABASE_PUBLISHABLE_KEY,
   WHATSAPP_NUMBER
 } from "./config.js";
 
@@ -48,12 +48,12 @@ let mfaMode = null;
 
 const ready = Boolean(
   SUPABASE_URL &&
-  SUPABASE_ANON_KEY &&
+  SUPABASE_PUBLISHABLE_KEY &&
   SUPABASE_URL.startsWith("https://")
 );
 
 if (ready) {
-  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY );
 } else {
   showMessage(
     loginMessage,
