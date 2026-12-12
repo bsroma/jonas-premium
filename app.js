@@ -9,7 +9,7 @@ const yearElement = document.querySelector("#year");
 
 const translations = {
   es: {
-    demo: "La web está en modo demostración. Configura Supabase para activar el envío real.",
+    demo: "El servicio de solicitudes no está disponible en este momento. Puedes contactar con nosotros por WhatsApp.",
     sending: "Enviando solicitud...",
     submit: "Recibir mi presupuesto",
     error: "No se pudo enviar la solicitud. Inténtalo de nuevo o contacta por WhatsApp.",
@@ -18,7 +18,7 @@ const translations = {
   },
 
   en: {
-    demo: "The website is in demonstration mode. Configure Supabase to activate real submissions.",
+    demo: "The booking request service is currently unavailable. You can contact us via WhatsApp.",
     sending: "Sending request...",
     submit: "Get my quotation",
     error: "Your request could not be sent. Please try again or contact us via WhatsApp.",
@@ -27,7 +27,7 @@ const translations = {
   },
 
   fr: {
-    demo: "Le site est en mode démonstration. Configurez Supabase pour activer l'envoi réel.",
+    demo: "Le service de demande de réservation est momentanément indisponible. Vous pouvez nous contacter par WhatsApp.",
     sending: "Envoi de la demande...",
     submit: "Recevoir mon devis",
     error: "Votre demande n'a pas pu être envoyée. Veuillez réessayer ou nous contacter par WhatsApp.",
