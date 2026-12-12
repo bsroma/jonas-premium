@@ -40,7 +40,7 @@
       line-height: 1.8;
     }
 
-    /* CABECERA CORPORATIVA */
+    /* CABECERA */
 
     .privacy-header {
       position: relative;
@@ -151,65 +151,62 @@
       letter-spacing: -.3px;
     }
 
-    .privacy-section p {
-      margin: 0;
+    .privacy-section p,
+    .privacy-section li {
       color: #666;
       font-size: 13px;
       line-height: 1.9;
     }
 
+    .privacy-section p {
+      margin: 0 0 12px;
+    }
+
+    .privacy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .privacy-section ul {
+      margin: 10px 0 15px;
+      padding-left: 22px;
+    }
+
+    .privacy-section li {
+      margin-bottom: 5px;
+    }
+
+    .privacy-section a {
+      color: var(--red-dark);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
     /* PIE DE PÁGINA */
 
     .privacy-footer {
-      padding: 27px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 38px 20px;
       background: #111;
       border-top: 3px solid var(--red);
       color: #999;
       text-align: center;
     }
 
-    .privacy-footer strong {
+    .footer-logo {
       display: block;
-      margin-bottom: 5px;
-      color: white;
-      font-size: 11px;
-      letter-spacing: 1.5px;
+      width: 300px;
+      max-width: 85%;
+      height: 110px;
+      object-fit: contain;
     }
 
     .privacy-footer span {
       font-size: 10px;
+      letter-spacing: 1.5px;
     }
-      .privacy-footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 38px 20px;
-    background: #111;
-    border-top: 3px solid var(--red);
-    color: #999;
-    text-align: center;
-  }
-  
-  .footer-logo {
-    display: block;
-    width: 300px;
-    max-width: 85%;
-    height: 110px;
-    object-fit: contain;
-  }
-  
-  .privacy-footer span {
-    font-size: 10px;
-    letter-spacing: 1.5px;
-  }
-  
-  @media (max-width: 600px) {
-    .footer-logo {
-      width: 250px;
-      height: 90px;
-    }
-  }
 
     /* MÓVIL */
 
@@ -255,8 +252,14 @@
         font-size: 15px;
       }
 
-      .privacy-section p {
+      .privacy-section p,
+      .privacy-section li {
         font-size: 12px;
+      }
+
+      .footer-logo {
+        width: 250px;
+        height: 90px;
       }
     }
 
@@ -276,7 +279,6 @@
 <body>
 
   <header class="privacy-header">
-
     <a class="privacy-brand" href="./" aria-label="JHONAS PREMIUM - Página principal">
       <img
         src="./assets/brand/jhonas-premium-logo.svg"
@@ -286,46 +288,50 @@
     <a class="back-link" href="./">
       ← Volver a la web
     </a>
-
   </header>
 
   <main class="privacy-container">
-
     <article class="privacy-card">
 
       <p class="eyebrow">JHONAS PREMIUM · INFORMACIÓN LEGAL</p>
 
       <h1>Política de privacidad</h1>
 
-      <section class="privacy-section">
-        <h2>Responsable del tratamiento</h2>
+      <div class="intro">
+        <strong>Tu privacidad es importante para nosotros.</strong>
+        En esta política se explica qué datos personales se recogen,
+        con qué finalidad se utilizan, durante cuánto tiempo se conservan
+        y qué derechos puedes ejercer sobre ellos.
+      </div>
 
-          <p>
-            El responsable del tratamiento es Jonatan Stalin Escobar Diaz,
-            titular de JHONAS PREMIUM, profesional autónomo dedicado
-            al transporte ejecutivo y servicios VTC.
-            <br><br>
-            NIF: Z2212615C
-            <br>
-            Domicilio profesional: Av Cantabria, Camargo, 39600.
-            <br>
-            Teléfono: +34 614 18 08 81
-            <br>
-            Correo electrónico:
-            <a href="mailto:jhonaspremium.vtc@gmail.com">
-              jhonaspremium.vtc@gmail.com
-            </a>
-          </p>
+      <section class="privacy-section">
+        <h2>1. Responsable del tratamiento</h2>
+
+        <p>
+          El responsable del tratamiento es Jonatan Stalin Escobar Diaz,
+          titular de JHONAS PREMIUM, profesional autónomo dedicado
+          al transporte ejecutivo y servicios VTC.
+        </p>
+
+        <p>
+          NIF: Z2212615C<br>
+          Domicilio profesional: Av Cantabria, Camargo, 39600.<br>
+          Teléfono: +34 614 18 08 81<br>
+          Correo electrónico:
+          <a href="mailto:jhonaspremium.vtc@gmail.com">
+            jhonaspremium.vtc@gmail.com
+          </a>
+        </p>
       </section>
 
       <section class="privacy-section">
-        <h2>Datos personales tratados</h2>
-      
+        <h2>2. Datos personales tratados</h2>
+
         <p>
           A través del formulario de solicitud de transporte pueden
           recogerse los siguientes datos:
         </p>
-      
+
         <ul>
           <li>Nombre y apellidos.</li>
           <li>Número de teléfono.</li>
@@ -333,183 +339,309 @@
           <li>Origen y destino del trayecto.</li>
           <li>Fecha y hora del servicio.</li>
           <li>Número de pasajeros.</li>
+          <li>Tipo de servicio solicitado, cuando corresponda.</li>
+          <li>Idioma utilizado para realizar la solicitud.</li>
           <li>Observaciones que el cliente decida incluir.</li>
         </ul>
-      
+
         <p>
-          También pueden tratarse datos técnicos necesarios para garantizar
-          la seguridad y el funcionamiento de la página web.
-          Se recomienda no incluir datos personales innecesarios
+          También pueden tratarse datos técnicos relacionados con la
+          conexión, el navegador y el funcionamiento de la página web,
+          cuando sean generados por los servicios tecnológicos utilizados.
+        </p>
+
+        <p>
+          Se recomienda no incluir datos personales innecesarios,
+          información especialmente sensible ni datos de terceros
           en el campo de observaciones.
         </p>
       </section>
 
-      
+      <section class="privacy-section">
+        <h2>3. Finalidad del tratamiento</h2>
 
-            <section class="privacy-section">
-              <h2>Finalidad del tratamiento</h2>
-            
-              <p>
-                Los datos personales facilitados a través del formulario de la web
-                se utilizarán para:
-              </p>
-            
-              <ul>
-                <li>Atender solicitudes de información y transporte.</li>
-                <li>Preparar y enviar presupuestos personalizados.</li>
-                <li>Gestionar, confirmar y prestar los servicios reservados.</li>
-                <li>Contactar con el cliente para comunicar detalles del trayecto.</li>
-                <li>Atender consultas, incidencias y posibles reclamaciones.</li>
-                <li>Cumplir las obligaciones legales y fiscales aplicables.</li>
-              </ul>
-            
-              <p>
-                Los datos no se utilizarán para enviar publicidad comercial
-                sin contar previamente con la base jurídica o el consentimiento
-                que corresponda.
-              </p>
-            </section>
+        <p>
+          Los datos personales facilitados se utilizarán para:
+        </p>
 
-    
-            <section class="privacy-section">
-              <h2>Base jurídica y conservación</h2>
-            
-              <p>
-                El tratamiento de los datos se basa en:
-              </p>
-            
-              <ul>
-                <li>
-                  La aplicación de medidas precontractuales solicitadas por el cliente
-                  para preparar presupuestos y gestionar reservas.
-                </li>
-                <li>
-                  La ejecución del contrato cuando se contrata un servicio de transporte.
-                </li>
-                <li>
-                  El cumplimiento de obligaciones legales y fiscales.
-                </li>
-                <li>
-                  El interés legítimo del responsable para proteger la seguridad
-                  del servicio y atender posibles incidencias o reclamaciones,
-                  cuando corresponda.
-                </li>
-                <li>
-                  El consentimiento del interesado cuando sea legalmente necesario.
-                </li>
-              </ul>
-            
-              <p>
-                Los datos se conservarán durante el tiempo necesario para gestionar
-                la solicitud o prestar el servicio. Posteriormente, se mantendrán
-                bloqueados durante los plazos exigidos por la legislación aplicable
-                para atender posibles responsabilidades y obligaciones legales.
-                Una vez transcurridos dichos plazos, serán eliminados de forma segura.
-              </p>
-            </section>
-   
+        <ul>
+          <li>Atender solicitudes de información y transporte.</li>
+          <li>Preparar y enviar presupuestos personalizados.</li>
+          <li>Gestionar, confirmar y prestar los servicios reservados.</li>
+          <li>Contactar con el cliente para comunicar detalles del trayecto.</li>
+          <li>Atender consultas, incidencias y posibles reclamaciones.</li>
+          <li>Gestionar las comunicaciones relacionadas con las reservas.</li>
+          <li>Cumplir las obligaciones legales, contables y fiscales aplicables.</li>
+          <li>Proteger la seguridad y el correcto funcionamiento de la web y del servicio.</li>
+        </ul>
 
-            <section class="privacy-section">
-              <h2>Derechos de las personas usuarias</h2>
-            
-              <p>
-                Las personas interesadas pueden ejercer los siguientes derechos
-                en relación con sus datos personales:
-              </p>
-            
-              <ul>
-                <li>Acceder a sus datos personales.</li>
-                <li>Solicitar la rectificación de datos incorrectos.</li>
-                <li>Solicitar su supresión cuando proceda.</li>
-                <li>Solicitar la limitación del tratamiento.</li>
-                <li>Oponerse al tratamiento en los casos previstos legalmente.</li>
-                <li>Solicitar la portabilidad de sus datos cuando corresponda.</li>
-                <li>Retirar el consentimiento cuando el tratamiento se base en él.</li>
-              </ul>
-            
-              <p>
-                Para ejercer estos derechos, pueden enviar una solicitud a:
-                <a href="mailto:jhonaspremium.vtc@gmail.com">
-                  jhonaspremium.vtc@gmail.com
-                </a>.
-                Podrá solicitarse información adicional para verificar la identidad
-                de la persona solicitante cuando sea necesario.
-              </p>
-            
-              <p>
-                También pueden presentar una reclamación ante la Agencia Española
-                de Protección de Datos (AEPD):
-                <a href="https://www.aepd.es/" target="_blank" rel="noopener">
-                  www.aepd.es
-                </a>.
-              </p>
-            </section>
-
-
-            <section class="privacy-section">
-              <h2>Proveedores y destinatarios de los datos</h2>
-            
-              <p>
-                Para prestar y mantener los servicios de JHONAS PREMIUM,
-                determinados datos personales pueden ser tratados por proveedores
-                tecnológicos que actúan siguiendo las instrucciones del responsable:
-              </p>
-            
-              <ul>
-                <li>
-                  <strong>Supabase:</strong> alojamiento de la base de datos
-                  y gestión de la información de reservas.
-                </li>
-                <li>
-                  <strong>Cloudflare:</strong> alojamiento, distribución y
-                  protección técnica de la página web.
-                </li>
-                <li>
-                  <strong>Resend:</strong> envío de comunicaciones por correo
-                  electrónico relacionadas con las solicitudes y reservas,
-                  si este servicio está activo.
-                </li>
-                <li>
-                  <strong>OneSignal:</strong> gestión de notificaciones,
-                  si este servicio está activo.
-                </li>
-              </ul>
-            
-              <p>
-                Estos proveedores podrán acceder a los datos únicamente en la
-                medida necesaria para prestar sus servicios y conforme a las
-                condiciones contractuales y garantías de protección de datos
-                que resulten aplicables.
-              </p>
-            
-              <p>
-                El responsable revisará las condiciones de tratamiento,
-                las ubicaciones desde las que se prestan los servicios y,
-                cuando corresponda, las garantías aplicables a las transferencias
-                internacionales de datos.
-              </p>
-            </section>
-
+        <p>
+          Los datos no se utilizarán para enviar publicidad comercial
+          por correo electrónico, teléfono u otros medios sin contar
+          con la base jurídica o el consentimiento que corresponda.
+        </p>
+      </section>
 
       <section class="privacy-section">
-        <h2>Seguridad de la información</h2>
-      
+        <h2>4. Base jurídica del tratamiento</h2>
+
+        <p>
+          El tratamiento de los datos personales se basa, según la finalidad,
+          en las siguientes bases jurídicas:
+        </p>
+
+        <ul>
+          <li>
+            <strong>Medidas precontractuales:</strong>
+            para atender solicitudes, preparar presupuestos y gestionar
+            peticiones realizadas por el propio interesado.
+          </li>
+          <li>
+            <strong>Ejecución de un contrato:</strong>
+            para gestionar y prestar los servicios de transporte contratados.
+          </li>
+          <li>
+            <strong>Obligación legal:</strong>
+            para cumplir las obligaciones contables, fiscales,
+            administrativas y legales aplicables.
+          </li>
+          <li>
+            <strong>Interés legítimo:</strong>
+            para proteger la seguridad de los sistemas, prevenir usos
+            indebidos y atender posibles incidencias o reclamaciones,
+            cuando proceda y respetando los derechos de las personas interesadas.
+          </li>
+          <li>
+            <strong>Consentimiento:</strong>
+            cuando sea necesario para una finalidad concreta que no esté
+            amparada por otra base jurídica.
+          </li>
+        </ul>
+      </section>
+
+      <section class="privacy-section">
+        <h2>5. Conservación de los datos</h2>
+
+        <p>
+          Los datos se conservarán durante el tiempo necesario para
+          atender la solicitud, preparar el presupuesto o gestionar
+          y prestar el servicio contratado.
+        </p>
+
+        <p>
+          Cuando exista una relación contractual o una obligación legal,
+          determinados datos podrán conservarse durante los plazos
+          establecidos por la normativa aplicable.
+        </p>
+
+        <p>
+          Una vez finalizados los periodos de conservación, los datos
+          se eliminarán o se mantendrán bloqueados cuando sea necesario
+          para atender posibles responsabilidades legales o reclamaciones,
+          durante los plazos que correspondan.
+        </p>
+      </section>
+
+      <section class="privacy-section">
+        <h2>6. Proveedores y destinatarios de los datos</h2>
+
+        <p>
+          Para mantener la página web, gestionar las reservas y prestar
+          los servicios asociados, JHONAS PREMIUM utiliza proveedores
+          tecnológicos que pueden tratar determinados datos personales
+          en función del servicio que prestan.
+        </p>
+
+        <ul>
+          <li>
+            <strong>Supabase:</strong>
+            plataforma utilizada para alojar y gestionar la base de datos
+            de reservas y la autenticación del panel privado de administración.
+          </li>
+          <li>
+            <strong>Cloudflare:</strong>
+            proveedor de infraestructura, alojamiento, distribución
+            y protección técnica de la página web.
+          </li>
+          <li>
+            <strong>Resend:</strong>
+            servicio utilizado para el envío de notificaciones
+            por correo electrónico relacionadas con la gestión de reservas.
+          </li>
+          <li>
+            <strong>OneSignal:</strong>
+            servicio utilizado en el entorno privado de administración
+            para gestionar notificaciones push.
+            No se ha identificado su carga en la página pública de reservas
+            durante las comprobaciones realizadas.
+          </li>
+          <li>
+            <strong>Google Fonts:</strong>
+            servicio de fuentes tipográficas utilizado para mostrar
+            la tipografía de la página web.
+          </li>
+          <li>
+            <strong>esm.sh:</strong>
+            servicio desde el que se carga la librería JavaScript
+            utilizada para conectar la página con Supabase.
+          </li>
+        </ul>
+
+        <p>
+          Los proveedores podrán tratar datos en la medida necesaria
+          para prestar sus servicios, conforme a sus condiciones,
+          acuerdos y garantías de protección de datos aplicables.
+        </p>
+
+        <p>
+          Los datos no se cederán a terceros para sus propias finalidades
+          comerciales, salvo que exista una obligación legal o una base
+          jurídica que lo permita.
+        </p>
+
+        <p>
+          Los servicios tecnológicos pueden operar desde diferentes
+          ubicaciones. Cuando el uso de un proveedor implique una
+          transferencia internacional de datos personales, esta deberá
+          realizarse conforme a los requisitos y garantías establecidos
+          en el Reglamento General de Protección de Datos.
+        </p>
+      </section>
+
+      <section class="privacy-section">
+        <h2>7. Comunicaciones con terceros</h2>
+
+        <p>
+          La página puede incluir enlaces externos, como enlaces a WhatsApp
+          o al correo electrónico. Cuando el usuario decide acceder a ellos,
+          puede abandonar la web y pasar a utilizar servicios de terceros
+          sujetos a sus propias políticas de privacidad.
+        </p>
+
+        <p>
+          JHONAS PREMIUM no controla las condiciones de tratamiento
+          aplicables dentro de esos servicios externos.
+        </p>
+      </section>
+
+      <section class="privacy-section">
+        <h2>8. Almacenamiento local y tecnologías similares</h2>
+
+        <p>
+          La página utiliza almacenamiento local del navegador
+          (<strong>localStorage</strong>) para recordar el idioma
+          seleccionado por el usuario mediante la clave
+          <strong>jonas-language</strong>.
+        </p>
+
+        <p>
+          Esta preferencia permite mantener el idioma elegido durante
+          futuras visitas desde el mismo navegador. El usuario puede
+          eliminarla desde la configuración de almacenamiento de su navegador.
+        </p>
+
+        <p>
+          En las comprobaciones realizadas sobre la página pública
+          no se han identificado cookies publicitarias ni herramientas
+          de analítica o seguimiento publicitario.
+        </p>
+
+        <p>
+          El panel privado de administración utiliza mecanismos de
+          autenticación y almacenamiento de sesión asociados a Supabase.
+          Asimismo, OneSignal se utiliza en dicho entorno para las
+          notificaciones push y puede emplear identificadores o tecnologías
+          propias para prestar esa funcionalidad.
+        </p>
+
+        <p>
+          Las tecnologías de almacenamiento o acceso a información
+          del dispositivo que se utilicen en el futuro serán revisadas
+          para determinar si requieren información adicional
+          o consentimiento previo conforme a la normativa aplicable.
+        </p>
+      </section>
+
+      <section class="privacy-section">
+        <h2>9. Seguridad de la información</h2>
+
         <p>
           JHONAS PREMIUM aplica medidas técnicas y organizativas destinadas
           a proteger los datos personales frente a accesos no autorizados,
           pérdida, alteración o divulgación indebida.
         </p>
-      
+
         <p>
           El acceso a la información está limitado a las personas y
           proveedores que necesitan tratarla para prestar los servicios.
+          El panel privado dispone de mecanismos de autenticación
+          y medidas adicionales de protección.
+        </p>
+
+        <p>
           No obstante, ningún sistema de transmisión o almacenamiento
           electrónico puede garantizar una seguridad absoluta.
         </p>
       </section>
 
-    </article>
+      <section class="privacy-section">
+        <h2>10. Derechos de las personas usuarias</h2>
 
+        <p>
+          Las personas interesadas pueden ejercer los siguientes derechos
+          en relación con sus datos personales:
+        </p>
+
+        <ul>
+          <li>Acceder a sus datos personales.</li>
+          <li>Solicitar la rectificación de datos incorrectos o incompletos.</li>
+          <li>Solicitar su supresión cuando proceda.</li>
+          <li>Solicitar la limitación del tratamiento.</li>
+          <li>Oponerse al tratamiento en los casos previstos legalmente.</li>
+          <li>Solicitar la portabilidad de sus datos cuando corresponda.</li>
+          <li>Retirar el consentimiento cuando el tratamiento se base en él.</li>
+        </ul>
+
+        <p>
+          Para ejercer estos derechos, se puede enviar una solicitud
+          a la siguiente dirección:
+          <a href="mailto:jhonaspremium.vtc@gmail.com">
+            jhonaspremium.vtc@gmail.com
+          </a>.
+        </p>
+
+        <p>
+          Podrá solicitarse información adicional para verificar
+          la identidad de la persona solicitante cuando sea necesario.
+          El ejercicio de estos derechos es gratuito, salvo en los
+          supuestos previstos legalmente.
+        </p>
+
+        <p>
+          También se puede presentar una reclamación ante la Agencia
+          Española de Protección de Datos (AEPD):
+          <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">
+            www.aepd.es
+          </a>.
+        </p>
+      </section>
+
+      <section class="privacy-section">
+        <h2>11. Actualizaciones de esta política</h2>
+
+        <p>
+          Esta política de privacidad podrá actualizarse para adaptarse
+          a cambios normativos, técnicos o en los servicios ofrecidos
+          por JHONAS PREMIUM.
+        </p>
+
+        <p>
+          Se recomienda consultar periódicamente esta página para conocer
+          la versión vigente.
+        </p>
+      </section>
+
+    </article>
   </main>
 
   <footer class="privacy-footer">
@@ -517,7 +649,7 @@
       src="./assets/brand/jhonas-premium-logo.svg"
       alt="JHONAS PREMIUM - Transporte ejecutivo"
       class="footer-logo">
-  
+
     <span>TRANSPORTE EJECUTIVO · CANTABRIA · ESPAÑA</span>
   </footer>
 
